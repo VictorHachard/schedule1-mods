@@ -1,0 +1,66 @@
+# Dealer Logistics
+
+Mod pour **Schedule I** : tes dealers se réapprovisionnent et déposent leur argent tout seuls, sans interface ajoutée par-dessus le jeu.
+
+Testé en solo sur la version **0.4.9f5** (branche Steam par défaut, IL2CPP) avec **MelonLoader 0.7.5**.
+
+## Mise en place
+
+1. Achète un **coffre-fort** (*Safe*, Bleuball's Boutique) et pose-le dans une de tes propriétés. C'est tout pour l'argent.
+2. Avec le clipboard de gestion, renomme une étagère en **`Dealer`** et mets-y du produit **emballé**.
+
+| Nom de l'étagère ou du coffre | Qui s'en sert |
+|---|---|
+| `Dealer`, `Dealers`, `Dealer 2` | tous les dealers |
+| `Dealer Molly` | Molly seulement, en priorité sur les autres |
+
+## Ce que ça change
+
+**Le coffre** n'a plus de limite de 1 000 $ par case : tout tient dans une seule pile, et deux boutons déplacent n'importe quelle somme d'un coup.
+
+![Coffre](docs/coffre.png)
+
+**Les dealers** partent d'eux-mêmes entre deux deals, dès 500 $ en poche ou presque à court de produit. Un deal passe toujours avant : le trajet reprend ensuite. On peut aussi le leur demander.
+
+![Dialogue](docs/dialogue.png)
+
+**L'appli Dealers** indique ce que fait chacun.
+
+![Appli Dealers](docs/appli-dealers.png)
+
+Une notification du jeu prévient s'il manque un coffre ou du stock, une fois par jour et par dealer au maximum.
+
+## Bon à savoir
+
+- L'argent et le produit restent des objets normaux du jeu : une partie sauvegardée avec le mod s'ouvre sans lui.
+- Les casiers et les lits ne sont jamais utilisés pour l'argent, pour ne pas toucher aux salaires des employés.
+- Certaines propriétés, comme la Grange, ne sont pas accessibles à pied aux dealers. Ils marchent jusqu'à l'entrée, disparaissent quelques secondes à l'intérieur, puis repartent.
+- En multijoueur, seul l'hôte fait tourner les trajets. **Ce mode n'a pas été testé.**
+
+## Réglages
+
+Dans `UserData/MelonPreferences.cfg`, section `[DealerLogistics]` :
+
+| Réglage | Défaut | Effet |
+|---|---|---|
+| `Automatic` | `true` | `false` : seulement sur demande |
+| `MinCash` | `500` | argent à partir duquel un dealer va au coffre |
+| `RestockBelow` | `5` | se réapprovisionne en dessous de ce nombre d'unités |
+| `MaxTrips` | `3` | dealers en trajet en même temps |
+| `TripSpeed` | `2.0` | allure pendant les trajets, `1` étant la marche normale |
+| `Notifications` | `true` | alertes en cas de problème |
+
+## Performances
+
+Le mod examine un dealer et une propriété à la fois, cinq fois par seconde. Mesuré en jeu avec 4 dealers : 0,007 ms par image en moyenne, 0,33 ms au pire.
+
+## Compiler
+
+Il faut le SDK .NET 8 et avoir lancé le jeu une fois avec MelonLoader.
+
+```
+dotnet build DealerLogistics.csproj -c Release -o out -p:GameDir="C:\chemin\vers\Schedule I"
+dotnet run --project tests
+```
+
+Copie ensuite `out/DealerLogistics.dll` dans le dossier `Mods` du jeu.

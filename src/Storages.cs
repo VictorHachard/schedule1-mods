@@ -1,0 +1,158 @@
+using Il2CppScheduleOne.ItemFramework;
+using Il2CppScheduleOne.Money;
+using Il2CppScheduleOne.DevUtilities;
+using Il2CppScheduleOne.ObjectScripts;
+using Il2CppScheduleOne.Product;
+using Il2CppScheduleOne.Storage;
+using UnityEngine;
+using GameProperty = Il2CppScheduleOne.Property.Property;
+
+namespace DealerLogistics;
+
+internal sealed class Store
+{
+    public PlaceableStorageEntity Entity = null!;
+    public GameProperty Property = null!;
+    public bool IsVault, IsStock;
+    public string ReservedFor = "";
+
+    public bool Alive => Entity != null && Entity.StorageEntity != null && !Entity.IsDestroyed;
+    public Il2CppSystem.Collections.Generic.List<ItemSlot> Slots => Entity.StorageEntity.ItemSlots;
+    public string Place => Property.PropertyName;
+
+    /// <summary>Where employees arrive: the spot outside the property that NPCs can walk to.</summary>
+    public Vector3 Entrance => Property.NPCSpawnPoint != null ? Property.NPCSpawnPoint.position : Entity.transform.position;
+
+    public Vector3 AccessPoint
+    {
+        get
+        {
+            var points = Entity.AccessPoints;
+            return points != null && points.Length > 0 && points[0] != null ? points[0].position : Entity.transform.position;
+        }
+    }
+}
+
+/// <summary>The safes and "Dealer" shelves of owned properties, refreshed one property per tick.</summary>
+internal static class Storages
+{
+    public const string SafeId = "safe";
+    private static readonly Dictionary<string, List<Store>> ByProperty = new();
+    private static int _cursor;
+
+    /// <summary>True once every owned property has been looked at.</summary>
+    public static bool Ready { get; private set; }
+
+    public static void Reset()
+    {
+        ByProperty.Clear();
+        _cursor = 0;
+        Ready = false;
+    }
+
+    public static void ScanNextProperty()
+    {
+        var owned = GameProperty.OwnedProperties;
+        if (owned == null || owned.Count == 0) return;
+        if (_cursor >= owned.Count) { _cursor = 0; Ready = true; }
+        Scan(owned[_cursor++]);
+    }
+
+    public static void ScanAll()
+    {
+        foreach (var p in GameProperty.OwnedProperties) Scan(p);
+    }
+
+    private static void Scan(GameProperty property)
+    {
+        if (property == null) return;
+        var found = new List<Store>();
+        var items = property.BuildableItems;
+        for (int i = 0; i < items.Count; i++)
+        {
+            var entity = items[i]?.TryCast<PlaceableStorageEntity>();
+            if (entity == null || entity.StorageEntity == null) continue;
+            bool vault = IsVault(entity);
+            bool stock = Rules.IsStockName(entity.Configuration?.Name?.Value ?? "", out string reserved);
+            if (vault || stock) found.Add(new Store { Entity = entity, Property = property, IsVault = vault, IsStock = stock, ReservedFor = reserved });
+        }
+        ByProperty[property.PropertyCode] = found;
+    }
+
+    public static bool IsVault(PlaceableStorageEntity? entity) => entity?.ItemInstance?.ID == SafeId;
+
+    public static Store? NearestVault(Vector3 from, string dealer) =>
+        Nearest(from, dealer, s => s.IsVault && CashSlot(s.Slots) != null);
+
+    public static Store? NearestStock(Vector3 from, string dealer, Func<ItemInstance, bool> wanted) =>
+        Nearest(from, dealer, s => s.IsStock && HasAny(s, wanted));
+
+    public static bool AnyFor(string dealer) => Nearest(Vector3.zero, dealer, _ => true) != null;
+
+    // A storage reserved for this dealer wins over a closer shared one.
+    private static Store? Nearest(Vector3 from, string dealer, Func<Store, bool> usable)
+    {
+        Store? best = null;
+        float bestScore = float.MaxValue;
+        foreach (var list in ByProperty.Values)
+            foreach (var s in list)
+            {
+                if (!s.Alive || !Rules.Serves(s.ReservedFor, dealer) || !usable(s)) continue;
+                float score = (s.Entrance - from).magnitude - (s.ReservedFor.Length > 0 ? 100000f : 0f);
+                if (score < bestScore) { best = s; bestScore = score; }
+            }
+        return best;
+    }
+
+    private static bool HasAny(Store s, Func<ItemInstance, bool> wanted)
+    {
+        var slots = s.Slots;
+        for (int i = 0; i < slots.Count; i++)
+            if (IsSellable(slots[i]) && wanted(slots[i].ItemInstance)) return true;
+        return false;
+    }
+
+    /// <summary>Dealers only sell packaged product.</summary>
+    public static bool IsSellable(ItemSlot? slot)
+    {
+        if (slot?.ItemInstance == null || slot.IsLocked || slot.IsRemovalLocked) return false;
+        return slot.ItemInstance.TryCast<ProductItemInstance>()?.AppliedPackaging != null;
+    }
+
+    // ---- cash ----
+
+    /// <summary>The slot holding cash, otherwise the first empty one.</summary>
+    public static ItemSlot? CashSlot(Il2CppSystem.Collections.Generic.List<ItemSlot> slots)
+    {
+        ItemSlot? empty = null;
+        for (int i = 0; i < slots.Count; i++)
+        {
+            var s = slots[i];
+            if (s == null || s.IsLocked || s.IsAddLocked) continue;
+            if (s.ItemInstance == null) empty ??= s;
+            else if (s.ItemInstance.TryCast<CashInstance>() != null) return s;
+        }
+        return empty;
+    }
+
+    public static float CashIn(Il2CppSystem.Collections.Generic.List<ItemSlot> slots)
+    {
+        float total = 0f;
+        for (int i = 0; i < slots.Count; i++) total += slots[i]?.ItemInstance?.TryCast<CashInstance>()?.Balance ?? 0f;
+        return total;
+    }
+
+    /// <summary>
+    /// Adds cash to one stack, whatever its size: the $1,000 limit only exists in the drag and
+    /// drop menu. Returns false, with nothing changed for the caller to take back, if it didn't land.
+    /// </summary>
+    public static bool AddCash(Il2CppSystem.Collections.Generic.List<ItemSlot> slots, float amount)
+    {
+        var slot = CashSlot(slots);
+        if (slot == null || amount <= 0f) return false;
+        float before = CashIn(slots);
+        float held = slot.ItemInstance?.TryCast<CashInstance>()?.Balance ?? 0f;
+        slot.SetStoredItem(NetworkSingleton<MoneyManager>.Instance.GetCashInstance(held + amount));
+        return CashIn(slots) >= before + amount * 0.999f;
+    }
+}
