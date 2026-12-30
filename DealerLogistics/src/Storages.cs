@@ -19,6 +19,7 @@ internal sealed class Store
     public bool Alive => Entity != null && Entity.StorageEntity != null && !Entity.IsDestroyed;
     public Il2CppSystem.Collections.Generic.List<ItemSlot> Slots => Entity.StorageEntity.ItemSlots;
     public string Place => Property.PropertyName;
+    public int MinCash => Access.MinCash ?? Mod.MinCash.Value;
 
     /// <summary>Where employees arrive: the spot outside the property that NPCs can walk to.</summary>
     public Vector3 Entrance => Property.NPCSpawnPoint != null ? Property.NPCSpawnPoint.position : Entity.transform.position;
@@ -86,11 +87,12 @@ internal static class Storages
 
     public static bool IsVault(PlaceableStorageEntity? entity) => entity?.ItemInstance?.ID == SafeId;
 
-    public static Store? NearestVault(Vector3 from, string dealer) =>
-        Nearest(from, dealer, s => s.IsVault && HasCashRoom(s.Slots));
+    /// <param name="cash">What the dealer carries: a safe is skipped below its own minimum.</param>
+    public static Store? NearestVault(Vector3 from, string dealer, float cash = float.MaxValue) =>
+        Nearest(from, dealer, s => s.IsVault && cash >= s.MinCash && HasCashRoom(s.Slots));
 
-    public static Store? NearestStock(Vector3 from, string dealer, Func<ItemInstance, bool> wanted) =>
-        Nearest(from, dealer, s => s.IsStock && HasAny(s, wanted));
+    public static Store? NearestStock(Vector3 from, string dealer, Func<Store, bool> wanted) =>
+        Nearest(from, dealer, s => s.IsStock && wanted(s));
 
     public static bool AnyFor(string dealer) => Nearest(Vector3.zero, dealer, _ => true) != null;
 
@@ -106,14 +108,6 @@ internal static class Storages
                 if (score < bestScore) { best = s; bestScore = score; }
             }
         return best;
-    }
-
-    private static bool HasAny(Store s, Func<ItemInstance, bool> wanted)
-    {
-        var slots = s.Slots;
-        for (int i = 0; i < slots.Count; i++)
-            if (IsSellable(slots[i]) && wanted(slots[i].ItemInstance)) return true;
-        return false;
     }
 
     /// <summary>Dealers only sell packaged product.</summary>

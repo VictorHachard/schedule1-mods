@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.0
+
+- Le produit d'une étagère est partagé entre les dealers cochés, en comptant ce que chacun a déjà : le premier arrivé ne prend plus tout.
+- Chaque coffre a son montant minimum de dépôt, réglable sur le clipboard.
+- En allant au coffre, un dealer ne se ressert au passage que s'il lui reste moins de 30 unités.
+
 ## 1.1.1
 
 - Coffre : les très grosses sommes se répartissent sur plusieurs emplacements, pour ne plus perdre de dollars à l'arrondi.

@@ -2,7 +2,7 @@ using System.Text.Json;
 
 namespace DealerLogistics;
 
-/// <summary>Who may use one storage: everyone, or a list of dealer IDs. Knows nothing of the game.</summary>
+/// <summary>Who may use one storage: everyone, or a list of dealer IDs, and from how much cash. Knows nothing of the game.</summary>
 public sealed class Access
 {
     private const string Everyone = "*";
@@ -14,7 +14,10 @@ public sealed class Access
     /// <summary>What this storage allows when never touched. Unknown (null) until it is seen in the game.</summary>
     public bool? DefaultAll { get; set; }
 
-    private bool IsDefault => DefaultAll == All && _ids.Count == 0;
+    /// <summary>For a safe: the cash that sends a dealer there. Null follows the general setting.</summary>
+    public int? MinCash { get; set; }
+
+    private bool IsDefault => DefaultAll == All && _ids.Count == 0 && MinCash == null;
 
     public Access(bool all = false) => All = all;
 
@@ -44,13 +47,18 @@ public sealed class Access
     {
         public int Version { get; set; } = 1;
         public Dictionary<string, List<string>> Storages { get; set; } = new();
+        public Dictionary<string, int> MinCash { get; set; } = new();
     }
 
     public static string Write(IReadOnlyDictionary<string, Access> all)
     {
         var doc = new Document();
         foreach (var (guid, access) in all)
-            if (!access.IsDefault) doc.Storages[guid] = access.All ? new List<string> { Everyone } : access._ids.OrderBy(x => x).ToList();
+        {
+            if (access.IsDefault) continue;
+            doc.Storages[guid] = access.All ? new List<string> { Everyone } : access._ids.OrderBy(x => x).ToList();
+            if (access.MinCash is { } min) doc.MinCash[guid] = min;
+        }
         return JsonSerializer.Serialize(doc, new JsonSerializerOptions { WriteIndented = true });
     }
 
@@ -62,6 +70,7 @@ public sealed class Access
         {
             var access = new Access(ids.Contains(Everyone));
             if (!access.All) access._ids.UnionWith(ids);
+            if (doc.MinCash.TryGetValue(guid, out int min)) access.MinCash = Math.Max(1, min);
             all[guid] = access;
         }
         return all;

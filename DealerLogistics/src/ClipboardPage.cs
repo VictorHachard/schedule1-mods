@@ -45,7 +45,8 @@ internal static class ClipboardPage
         bool vaults = stores.All(Storages.IsVault);
 
         Label(root, ink, vaults ? Text.WhoStores : Text.WhoTakes, 24f, 0f, Top, Width, Header, TextAlignmentOptions.Center);
-        float row = Math.Min(MaxRow, (475f - Header - Footer) / (hired.Count + 1));
+        int rows = hired.Count + (vaults ? 2 : 1);
+        float row = Math.Min(MaxRow, (475f - Header - Footer) / rows);
 
         var refresh = new List<Action>();
         void Line(int index, string name, Sprite? face, Func<bool> ticked, Action<bool> set)
@@ -79,7 +80,37 @@ internal static class ClipboardPage
             var d = hired[i];
             Line(i + 1, d.FirstName, d.MugshotSprite, () => access.All(a => a.Allows(d.ID)), on => access.ForEach(a => a.Set(d.ID, on, ids)));
         }
-        Label(root, ink, vaults ? Text.VaultHint : Text.ShelfHint, 17f, 0f, Top - Header - (hired.Count + 1) * row, Width, Footer, TextAlignmentOptions.Center);
+        if (vaults) Minimum(root, ink, access, Top - Header - (hired.Count + 1) * row, row - 4f);
+        Label(root, ink, vaults ? Text.VaultHint : Text.ShelfHint, 17f, 0f, Top - Header - rows * row, Width, Footer, TextAlignmentOptions.Center);
+    }
+
+    /// <summary>The cash from which dealers come to this safe, with a button on each side.</summary>
+    private static void Minimum(Transform root, TextMeshProUGUI ink, List<Access> access, float y, float height)
+    {
+        var line = Box(root, "Minimum", 0f, y, Width, height, null, new Color(0f, 0f, 0f, 0.05f));
+        line.raycastTarget = false;
+        Label(line.transform, ink, Text.DropFrom, 22f, -92f, 0f, 126f, height, TextAlignmentOptions.MidlineLeft);
+        var amount = Label(line.transform, ink, "", 22f, 60f, 0f, 92f, height, TextAlignmentOptions.Midline);
+        int Current(Access a) => a.MinCash ?? Mod.MinCash.Value;
+        // Several safes with different amounts: shown as such, and a click aligns them on the first.
+        void Show() => amount.text = access.All(a => Current(a) == Current(access[0])) ? $"${Current(access[0]):N0}" : "...";
+        void Step(string sign, float x, bool up)
+        {
+            float size = Math.Min(height - 6f, 34f);
+            var box = Box(line.transform, up ? "More" : "Less", x, -(height - size) / 2f, size, size, null, new Color(0f, 0f, 0f, 0.1f));
+            Label(box.transform, ink, sign, 26f, 0f, 0f, size, size, TextAlignmentOptions.Midline);
+            var button = box.gameObject.AddComponent<Button>();
+            button.targetGraphic = box;
+            button.onClick.AddListener((UnityAction)(() => Mod.Guard("clipboard", () =>
+            {
+                int next = Rules.NextAmount(Current(access[0]), up);
+                access.ForEach(a => a.MinCash = next);
+                Show();
+            })));
+        }
+        Step("-", -8f, false);
+        Step("+", 128f, true);
+        Show();
     }
 
     private static RectTransform Place(Transform parent, string name, float x, float y, float w, float h)
@@ -102,7 +133,7 @@ internal static class ClipboardPage
         return image;
     }
 
-    private static void Label(Transform parent, TextMeshProUGUI like, string text, float size, float x, float y, float w, float h, TextAlignmentOptions align)
+    private static TextMeshProUGUI Label(Transform parent, TextMeshProUGUI like, string text, float size, float x, float y, float w, float h, TextAlignmentOptions align)
     {
         var label = Place(parent, "Label", x, y, w, h).gameObject.AddComponent<TextMeshProUGUI>();
         label.font = like.font;
@@ -113,5 +144,6 @@ internal static class ClipboardPage
         label.enableAutoSizing = true;
         label.fontSizeMin = 10f;
         label.fontSizeMax = size;
+        return label;
     }
 }

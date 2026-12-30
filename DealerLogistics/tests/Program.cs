@@ -42,5 +42,42 @@ Check("no slot, no cash", Rules.Spread(Array.Empty<float>(), 5f) == null);
 Check("an old huge stack is left alone", Rules.Spread(new[] { 5e8f, 0f }, 500f)![1] == 500f);
 Check("nothing to add", Rules.Spread(new[] { 0f }, 0f) == null && Rules.Spread(new[] { 0f }, float.NaN) == null);
 
+int Share(int stock, int own, params int[] others) => Rules.FairShare(stock, own, others);
+Check("equal parts", Share(200, 0, 0, 0, 0) == 50);
+Check("alone takes all", Share(80, 0) == 80);
+Check("counts what is carried", Share(30, 10, 0, 0) == 4 && Share(30, 0, 10, 0) == 14);
+Check("nothing for a full one", Share(20, 40, 0, 0) == 0);
+Check("odd units to the first", Share(3, 0, 0, 0, 0) == 1 && Share(5, 0, 0, 0, 0) == 2);
+Check("empty shelf shares nothing", Share(0, 0, 0) == 0);
+var rnd = new Random(1);
+bool exact = true, fair = true;
+for (int t = 0; t < 20000; t++)
+{
+    var start = Enumerable.Range(0, rnd.Next(1, 9)).Select(_ => rnd.Next(0, 40)).ToArray();
+    var held = start.ToArray();
+    int shelf = rnd.Next(0, 300), all = shelf;
+    for (int i = 0; i < held.Length; i++)
+    {
+        int n = Rules.FairShare(shelf, held[i], held.Where((_, j) => j != i));
+        if (n < 0 || n > shelf) exact = false;
+        held[i] += n; shelf -= n;
+    }
+    // Everyone served in turn: the shelf is empty, and nobody who was served is ahead of another by more than one.
+    if (shelf != 0 || held.Sum() != start.Sum() + all) exact = false;
+    int lowest = held.Min();
+    for (int i = 0; i < held.Length; i++) if (held[i] > start[i] && held[i] > lowest + 1) fair = false;
+}
+Check("shares add up", exact);
+Check("shares are even", fair);
+
+Check("amount steps", Rules.NextAmount(500, true) == 1000 && Rules.NextAmount(500, false) == 250);
+Check("amount from the settings file", Rules.NextAmount(700, true) == 1000 && Rules.NextAmount(700, false) == 500);
+Check("amount bounds", Rules.NextAmount(100, false) == 100 && Rules.NextAmount(50000, true) == 50000);
+
+var safe = new Access(true) { DefaultAll = true, MinCash = 2000 };
+var kept = Access.Read(Access.Write(new Dictionary<string, Access> { ["safe"] = safe, ["other"] = new Access(true) { DefaultAll = true } }));
+Check("file keeps the minimum", kept.Count == 1 && kept["safe"].All && kept["safe"].MinCash == 2000);
+Check("older file still opens", Access.Read("{\"Version\":1,\"Storages\":{\"g\":[\"molly\"]}}")["g"] is { MinCash: null } old && old.Allows("molly"));
+
 Console.WriteLine($"{run - failed}/{run} passed");
 return failed == 0 ? 0 : 1;

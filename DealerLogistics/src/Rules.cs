@@ -44,6 +44,38 @@ public static class Rules
         return known;
     }
 
+    /// <summary>
+    /// How much of a product one dealer may take so that everyone who uses the shelf ends up with
+    /// about the same, counting what each already carries. What the others leave stays on the shelf for them.
+    /// </summary>
+    public static int FairShare(int stock, int own, IEnumerable<int> others)
+    {
+        if (stock <= 0) return 0;
+        // Fill the emptiest pockets first, up to a common level.
+        var held = others.Append(own).OrderBy(x => x).ToList();
+        int left = stock, level = held[0], extra = 0;
+        for (int i = 1; i <= held.Count; i++)
+        {
+            if (i < held.Count && (long)(held[i] - level) * i <= left)
+            {
+                left -= (held[i] - level) * i;
+                level = held[i];
+                continue;
+            }
+            level += left / i;
+            extra = left % i;
+            break;
+        }
+        // The odd units go to whoever comes first.
+        return Math.Max(0, level - own + (own <= level && extra > 0 ? 1 : 0));
+    }
+
+    private static readonly int[] Amounts = { 100, 250, 500, 1000, 2000, 3000, 5000, 10000, 20000, 50000 };
+
+    /// <summary>The amount before or after this one on the clipboard's scale.</summary>
+    public static int NextAmount(int amount, bool up) =>
+        up ? Amounts.FirstOrDefault(x => x > amount, Amounts[^1]) : Amounts.LastOrDefault(x => x < amount, Amounts[0]);
+
     /// <summary>Seconds allowed for a walk before the dealer is placed at the destination.</summary>
     public static float WalkBudget(float metres) => Math.Clamp(30f + metres * 1.6f, 40f, 300f);
 }

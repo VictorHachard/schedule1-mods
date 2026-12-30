@@ -9,8 +9,10 @@ Testé en solo sur la version **0.4.9f5** (branche Steam par défaut, IL2CPP) av
 1. Achète un **coffre-fort** (*Safe*, Bleuball's Boutique) et pose-le dans une de tes propriétés. C'est tout pour l'argent.
 2. Prends le clipboard de gestion, sélectionne une étagère, petite ou géante, et coche les dealers qui s'y servent. Mets-y du produit **emballé**.
 
-![Clipboard](docs/clipboard.png)
+![Clipboard](docs/clipboard.png) ![Clipboard, coffre](docs/clipboard-coffre.png)
 
+- Le contenu d'une étagère est partagé entre les dealers cochés, en comptant ce que chacun a déjà sur lui.
+- Sur un coffre, **Dépôt dès** règle l'argent à partir duquel les dealers y vont. Chaque coffre a le sien.
 - Une étagère ne sert à personne tant que rien n'est coché. Un coffre est ouvert à tous par défaut, et se règle de la même façon.
 - Tu peux sélectionner plusieurs rangements du même type et les régler d'un coup.
 - Décocher un dealer annule aussi son trajet en cours vers ce rangement.
@@ -46,8 +48,9 @@ Dans `UserData/MelonPreferences.cfg`, section `[DealerLogistics]` :
 | Réglage | Défaut | Effet |
 |---|---|---|
 | `Automatic` | `true` | `false` : seulement sur demande |
-| `MinCash` | `500` | argent à partir duquel un dealer va au coffre |
+| `MinCash` | `500` | argent à partir duquel un dealer va au coffre, si le coffre n'a pas son propre montant |
 | `RestockBelow` | `5` | se réapprovisionne en dessous de ce nombre d'unités |
+| `TopUpBelow` | `30` | en allant au coffre, prend aussi du produit dans la même propriété en dessous de ce nombre d'unités |
 | `MaxTrips` | `3` | dealers en trajet en même temps |
 | `TripSpeed` | `2.0` | allure pendant les trajets, `1` étant la marche normale |
 | `Notifications` | `true` | alertes en cas de problème |

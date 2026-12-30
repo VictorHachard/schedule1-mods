@@ -25,7 +25,8 @@ internal static class Text
     public static string WhoTakes => T("Who restocks here?", "Qui se sert ici ?");
     public static string WhoStores => T("Who drops cash here?", "Qui dépose l'argent ici ?");
     public static string Everyone => T("All dealers", "Tous les dealers");
-    public static string ShelfHint => T("Dealers only take packaged product.", "Les dealers ne prennent que le produit emballé.");
+    public static string ShelfHint => T("Packaged product only, shared between the ticked dealers.", "Produit emballé seulement, partagé entre les dealers cochés.");
+    public static string DropFrom => T("Drop from", "Dépôt dès");
     public static string VaultHint => T("No limit on the amount.", "Aucune limite de montant.");
 
     public static string Idle => T("Available", "Disponible");

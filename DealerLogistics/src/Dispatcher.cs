@@ -3,6 +3,7 @@ using Il2CppScheduleOne.Economy;
 using Il2CppScheduleOne.GameTime;
 using Il2CppScheduleOne.ItemFramework;
 using Il2CppScheduleOne.Persistence;
+using Il2CppScheduleOne.Product;
 using Il2CppScheduleOne.UI;
 using UnityEngine;
 
@@ -63,23 +64,25 @@ internal static class Dispatcher
         if (Time.time < r.NotBefore || !Trip.CanLeave(d)) return;
 
         bool auto = Mod.Automatic.Value;
-        bool deposit = d.Cash >= 1f && (r.WantsDeposit || auto && d.Cash >= Mod.MinCash.Value);
         bool restock = r.WantsRestock || auto && Rules.NeedsStock(d.GetPackagedProductAmount(), Mod.RestockBelow.Value);
-        if (!deposit && !restock) return;
+        var vault = d.Cash >= 1f && (r.WantsDeposit || auto)
+            ? Storages.NearestVault(d.transform.position, d.ID, r.WantsDeposit ? float.MaxValue : d.Cash) : null;
+        bool noVault = vault == null && d.Cash >= 1f && (r.WantsDeposit || auto && d.Cash >= Mod.MinCash.Value)
+            && Storages.NearestVault(d.transform.position, d.ID) == null;
+        if (vault == null && !noVault && !restock) return;
 
         int running = Records.Values.Count(x => x.Trip != null);
         if (running >= Mod.MaxTrips.Value && !r.Asked) return;
 
-        var vault = deposit ? Storages.NearestVault(d.transform.position, d.ID) : null;
         var stock = restock ? FindStock(d, d.transform.position) : null;
-        // Already going to a property: top up from its shelf on the same trip.
-        if (stock == null && vault != null)
+        // Already going to a property: top up from its shelf on the same trip, unless they still have plenty.
+        if (stock == null && vault != null && Rules.NeedsStock(d.GetPackagedProductAmount(), Mod.TopUpBelow.Value))
         {
             var here = FindStock(d, vault.Entrance);
             if (here != null && here.Property == vault.Property) stock = here;
         }
 
-        if (deposit && vault == null) Warn(r, ref r.CashWarnedDay, Text.NeedVault);
+        if (noVault) Warn(r, ref r.CashWarnedDay, Text.NeedVault);
         if (restock && stock == null && d.GetPackagedProductAmount() == 0) Warn(r, ref r.StockWarnedDay, Text.NeedStock);
 
         r.WantsDeposit = r.WantsRestock = r.Asked = false;
@@ -110,8 +113,41 @@ internal static class Dispatcher
 
     // ---- the two jobs ----
 
-    public static Store? FindStock(Dealer d, Vector3 from) =>
-        Storages.NearestStock(from, d.ID, item => d.Inventory.GetCapacityForItem(item) > 0);
+    /// <summary>The nearest shelf that still has something for this dealer once shared.</summary>
+    public static Store? FindStock(Dealer d, Vector3 from) => Storages.NearestStock(from, d.ID, store =>
+    {
+        var shares = Shares(d, store);
+        foreach (var s in store.Slots)
+            if (Storages.IsSellable(s) && shares[KeyOf(s.ItemInstance)] > 0 && d.Inventory.GetCapacityForItem(s.ItemInstance) > 0) return true;
+        return false;
+    });
+
+    /// <summary>What a dealer may take of each product, so that the first one there doesn't empty the shelf.</summary>
+    private static Dictionary<string, int> Shares(Dealer d, Store store)
+    {
+        var stock = Packaged(store.Slots);
+        var others = new List<Dictionary<string, int>>();
+        foreach (var o in Dealer.AllPlayerDealers)
+            if (o != null && o.IsRecruited && o.ID != d.ID && store.Access.Allows(o.ID)) others.Add(Packaged(o.GetAllSlots()));
+        var own = Packaged(d.GetAllSlots());
+        return stock.ToDictionary(p => p.Key, p =>
+            Rules.FairShare(p.Value, own.GetValueOrDefault(p.Key), others.Select(o => o.GetValueOrDefault(p.Key))));
+    }
+
+    private static Dictionary<string, int> Packaged(Il2CppSystem.Collections.Generic.List<ItemSlot> slots)
+    {
+        var count = new Dictionary<string, int>();
+        foreach (var s in slots)
+        {
+            if (!Storages.IsSellable(s)) continue;
+            string key = KeyOf(s.ItemInstance);
+            count[key] = count.GetValueOrDefault(key) + s.Quantity;
+        }
+        return count;
+    }
+
+    // A jar and a baggie of the same product are shared separately.
+    private static string KeyOf(ItemInstance item) => item.ID + "/" + item.Cast<ProductItemInstance>().PackagingID;
 
     public static void Deposit(Dealer d, Store vault)
     {
@@ -131,15 +167,18 @@ internal static class Dispatcher
         var carried = new HashSet<string>();
         foreach (var s in d.Inventory.ItemSlots) if (s.ItemInstance != null) carried.Add(s.ItemInstance.ID);
 
+        var shares = Shares(d, stock);
         int taken = 0;
         foreach (int i in Rules.PickOrder(slots.Select(s => s.ItemInstance.ID).ToList(), carried))
         {
             var slot = slots[i];
-            int n = Math.Min(slot.Quantity, d.Inventory.GetCapacityForItem(slot.ItemInstance));
+            string key = KeyOf(slot.ItemInstance);
+            int n = Math.Min(Math.Min(slot.Quantity, shares[key]), d.Inventory.GetCapacityForItem(slot.ItemInstance));
             if (n <= 0) continue;
             var copy = slot.ItemInstance.GetCopy(n);
             slot.ChangeQuantity(-n);
             d.Inventory.InsertItem(copy);
+            shares[key] -= n;
             taken += n;
         }
         if (taken > 0) Mod.Log.Msg($"{d.FirstName}: took {taken} units at {stock.Place}.");
