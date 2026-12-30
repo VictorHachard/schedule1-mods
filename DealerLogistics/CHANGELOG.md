@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.1
+
+- Coffre : les très grosses sommes se répartissent sur plusieurs emplacements, pour ne plus perdre de dollars à l'arrondi.
+- Un trajet repris après un deal respecte aussi la limite de dealers dehors en même temps.
+
 ## 1.1.0
 
 - Les étagères et les coffres se règlent sur le clipboard, en cochant les dealers. Le nom des étagères ne compte plus.

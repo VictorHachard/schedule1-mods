@@ -33,5 +33,14 @@ Check("empty shelf", Rules.PickOrder(Array.Empty<string>(), new HashSet<string>(
 
 Check("walk budget bounds", Rules.WalkBudget(0) == 40f && Rules.WalkBudget(10000) == 300f);
 
+var spread = Rules.Spread(new[] { 100f, 0f }, 500f)!;
+Check("cash on the started stack", spread[0] == 600f && spread[1] == 0f);
+spread = Rules.Spread(new[] { Rules.MaxStack - 100f, 0f }, 500f)!;
+Check("cash spills over", spread[0] == Rules.MaxStack && spread[1] == 400f);
+Check("cash that doesn't fit is refused", Rules.Spread(new[] { Rules.MaxStack - 100f }, 500f) == null);
+Check("no slot, no cash", Rules.Spread(Array.Empty<float>(), 5f) == null);
+Check("an old huge stack is left alone", Rules.Spread(new[] { 5e8f, 0f }, 500f)![1] == 500f);
+Check("nothing to add", Rules.Spread(new[] { 0f }, 0f) == null && Rules.Spread(new[] { 0f }, float.NaN) == null);
+
 Console.WriteLine($"{run - failed}/{run} passed");
 return failed == 0 ? 0 : 1;

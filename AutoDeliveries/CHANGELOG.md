@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.1
+
+- Plus de commande quand le manutentionnaire du quai n'a pas de lit : il ne travaille pas, et le van serait resté plein.
+
+## 1.1.0
+
+- Interrupteur « Commande auto : oui / non » pour chaque boutique et propriété.
+
 ## 1.0.0
 
 - Quantités à garder par boutique et par propriété, dans l'appli Livraisons.

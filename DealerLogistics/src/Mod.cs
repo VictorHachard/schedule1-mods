@@ -9,7 +9,7 @@ namespace DealerLogistics;
 
 public sealed class Mod : MelonMod
 {
-    public const string Version = "1.1.0";
+    public const string Version = "1.1.1";
 
     // One small step at a time: each tick looks at one dealer and one property, never at everything.
     private const float TickSeconds = 0.2f;

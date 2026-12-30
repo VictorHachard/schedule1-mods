@@ -37,7 +37,7 @@ internal static class Text
         State.ShopClosed => T("Shop not unlocked yet.", "Boutique pas encore débloquée."),
         State.NoDock => T("No loading dock", "Pas de quai"),
         State.NoRoute => T("No handler on dock", "Personne au quai"),
-        State.Unpaid => T("Handler not paid", "Employé pas payé"),
+        State.Unpaid => T("No bed or no pay", "Sans lit ou paie"),
         State.DockBusy => T("Dock in use.", "Quai occupé."),
         State.NoRoom => T("Shelves are full", "Étagères pleines"),
         State.NoMoney => T("Bank balance too low", "Solde trop bas"),

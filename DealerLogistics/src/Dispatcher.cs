@@ -15,7 +15,8 @@ internal static class Dispatcher
     {
         public Dealer Dealer = null!;
         public Trip? Trip;
-        public bool WantsDeposit, WantsRestock; // asked by the player
+        public bool WantsDeposit, WantsRestock; // asked by the player, or left over from a trip cut short
+        public bool Asked; // by the player: goes even when enough dealers are out
         public float NotBefore;
         public int CashWarnedDay = -1, StockWarnedDay = -1;
     }
@@ -67,7 +68,7 @@ internal static class Dispatcher
         if (!deposit && !restock) return;
 
         int running = Records.Values.Count(x => x.Trip != null);
-        if (running >= Mod.MaxTrips.Value && !r.WantsDeposit && !r.WantsRestock) return;
+        if (running >= Mod.MaxTrips.Value && !r.Asked) return;
 
         var vault = deposit ? Storages.NearestVault(d.transform.position, d.ID) : null;
         var stock = restock ? FindStock(d, d.transform.position) : null;
@@ -81,7 +82,7 @@ internal static class Dispatcher
         if (deposit && vault == null) Warn(r, ref r.CashWarnedDay, Text.NeedVault);
         if (restock && stock == null && d.GetPackagedProductAmount() == 0) Warn(r, ref r.StockWarnedDay, Text.NeedStock);
 
-        r.WantsDeposit = r.WantsRestock = false;
+        r.WantsDeposit = r.WantsRestock = r.Asked = false;
         r.NotBefore = Time.time + RetrySeconds;
         if (vault == null && stock == null) return;
         r.Trip = new Trip(d, vault, stock);
@@ -156,6 +157,7 @@ internal static class Dispatcher
         r.WantsRestock = FindStock(d, from) != null;
         if (r.Trip != null) return Text.OnMyWay;
         if (!r.WantsDeposit && !r.WantsRestock) return Text.NothingToDo;
+        r.Asked = true;
         r.NotBefore = 0f;
         return Trip.OnDeal(d) ? Text.AfterDeal : Text.OnMyWay;
     }

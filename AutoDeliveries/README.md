@@ -26,7 +26,7 @@ Toutes les propriétés qui ont un quai fonctionnent, avec toutes les boutiques 
 
 ![Notification](docs/notification.png)
 
-Une notification prévient à chaque commande, ou si quelque chose bloque depuis un moment : quai sans manutentionnaire, employé pas payé, étagères pleines, solde trop bas.
+Une notification prévient à chaque commande, ou si quelque chose bloque depuis un moment : quai sans manutentionnaire, employé sans lit ou pas payé, étagères pleines, solde trop bas.
 
 ## Bon à savoir
 

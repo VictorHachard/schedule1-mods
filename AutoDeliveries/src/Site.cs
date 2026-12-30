@@ -88,7 +88,8 @@ internal sealed class Site
             {
                 if (r.Source == null || r.Destination == null || r.Source.GUID.ToString() != source) continue;
                 HasRoute = true;
-                if (!handler.PaidForToday) continue;
+                // Without a bed they stay idle even when paid, and the van would never leave.
+                if (!handler.PaidForToday || handler.GetHome() == null) continue;
                 HasWorker = true;
                 var filter = r.Filter;
                 found.Add(new Route(SlotsOf(r.Destination), id => filter.DoesItemMeetFilter(Sample(id))));

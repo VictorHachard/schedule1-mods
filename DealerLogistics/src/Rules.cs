@@ -3,6 +3,24 @@ namespace DealerLogistics;
 /// <summary>Decisions that need nothing from the game, so they can be tested without it.</summary>
 public static class Rules
 {
+    /// <summary>Above this, the game's single-precision amounts start losing dollars.</summary>
+    public const float MaxStack = 8_000_000f;
+
+    /// <summary>The new balance of each stack once an amount is added, or null if it doesn't fit.</summary>
+    public static List<float>? Spread(IReadOnlyList<float> held, float amount)
+    {
+        if (!(amount > 0f)) return null;
+        var after = held.ToList();
+        for (int i = 0; i < after.Count && amount > 0f; i++)
+        {
+            float room = Math.Min(amount, MaxStack - after[i]);
+            if (room <= 0f) continue;
+            after[i] += room;
+            amount -= room;
+        }
+        return amount > 0f ? null : after;
+    }
+
     public static bool NeedsStock(int packagedUnits, int restockBelow) => packagedUnits < restockBelow;
 
     /// <summary>

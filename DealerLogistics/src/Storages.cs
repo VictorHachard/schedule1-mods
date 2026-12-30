@@ -87,7 +87,7 @@ internal static class Storages
     public static bool IsVault(PlaceableStorageEntity? entity) => entity?.ItemInstance?.ID == SafeId;
 
     public static Store? NearestVault(Vector3 from, string dealer) =>
-        Nearest(from, dealer, s => s.IsVault && CashSlot(s.Slots) != null);
+        Nearest(from, dealer, s => s.IsVault && HasCashRoom(s.Slots));
 
     public static Store? NearestStock(Vector3 from, string dealer, Func<ItemInstance, bool> wanted) =>
         Nearest(from, dealer, s => s.IsStock && HasAny(s, wanted));
@@ -125,19 +125,24 @@ internal static class Storages
 
     // ---- cash ----
 
-    /// <summary>The slot holding cash, otherwise the first empty one.</summary>
-    public static ItemSlot? CashSlot(Il2CppSystem.Collections.Generic.List<ItemSlot> slots)
+    // The stacks that can take more cash, the ones already started first. Empty slots count as $0.
+    private static List<(ItemSlot Slot, float Held)> CashStacks(Il2CppSystem.Collections.Generic.List<ItemSlot> slots)
     {
-        ItemSlot? empty = null;
+        var started = new List<(ItemSlot, float)>();
+        var empty = new List<(ItemSlot, float)>();
         for (int i = 0; i < slots.Count; i++)
         {
             var s = slots[i];
             if (s == null || s.IsLocked || s.IsAddLocked) continue;
-            if (s.ItemInstance == null) empty ??= s;
-            else if (s.ItemInstance.TryCast<CashInstance>() != null) return s;
+            if (s.ItemInstance == null) empty.Add((s, 0f));
+            else if (s.ItemInstance.TryCast<CashInstance>() is { } cash) started.Add((s, cash.Balance));
         }
-        return empty;
+        started.AddRange(empty);
+        return started;
     }
+
+    private static bool HasCashRoom(Il2CppSystem.Collections.Generic.List<ItemSlot> slots) =>
+        CashStacks(slots).Any(s => s.Held < Rules.MaxStack);
 
     public static float CashIn(Il2CppSystem.Collections.Generic.List<ItemSlot> slots)
     {
@@ -147,16 +152,16 @@ internal static class Storages
     }
 
     /// <summary>
-    /// Adds cash to one stack, whatever its size: the $1,000 limit only exists in the drag and
-    /// drop menu. Returns false, with nothing changed for the caller to take back, if it didn't land.
+    /// Adds cash whatever the amount: the $1,000 limit only exists in the drag and drop menu.
+    /// All or nothing: false when it doesn't fit, with the slots left as they were.
     /// </summary>
     public static bool AddCash(Il2CppSystem.Collections.Generic.List<ItemSlot> slots, float amount)
     {
-        var slot = CashSlot(slots);
-        if (slot == null || amount <= 0f) return false;
-        float before = CashIn(slots);
-        float held = slot.ItemInstance?.TryCast<CashInstance>()?.Balance ?? 0f;
-        slot.SetStoredItem(NetworkSingleton<MoneyManager>.Instance.GetCashInstance(held + amount));
-        return CashIn(slots) >= before + amount * 0.999f;
+        var stacks = CashStacks(slots);
+        var after = Rules.Spread(stacks.Select(s => s.Held).ToList(), amount);
+        if (after == null) return false;
+        for (int i = 0; i < stacks.Count; i++)
+            if (after[i] != stacks[i].Held) stacks[i].Slot.SetStoredItem(NetworkSingleton<MoneyManager>.Instance.GetCashInstance(after[i]));
+        return true;
     }
 }
