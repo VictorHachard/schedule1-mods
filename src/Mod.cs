@@ -9,7 +9,7 @@ namespace DealerLogistics;
 
 public sealed class Mod : MelonMod
 {
-    public const string Version = "1.0.0";
+    public const string Version = "1.1.0";
 
     // One small step at a time: each tick looks at one dealer and one property, never at everything.
     private const float TickSeconds = 0.2f;
@@ -41,6 +41,7 @@ public sealed class Mod : MelonMod
         _inGame = sceneName == "Main";
         Dispatcher.Reset();
         Storages.Reset();
+        Assignments.Reset();
         Reported.Clear();
     }
 
@@ -52,6 +53,7 @@ public sealed class Mod : MelonMod
         {
             // Storage and NPCs belong to the host in multiplayer.
             if (!InstanceFinder.IsServer || !Dispatcher.GameReady) return;
+            Assignments.EnsureLoaded();
             Storages.ScanNextProperty();
             Dispatcher.Tick();
         });

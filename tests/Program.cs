@@ -3,24 +3,27 @@ using DealerLogistics;
 int failed = 0, run = 0;
 void Check(string what, bool ok) { run++; if (!ok) { failed++; Console.WriteLine("FAIL " + what); } }
 
-void Name(string? name, bool stock, string reserved = "") =>
-    Check($"name '{name}'", Rules.IsStockName(name!, out string r) == stock && r == reserved);
+var hired = new[] { "molly", "benji", "jane" };
+var a = new Access();
+Check("nobody at first", a.Nobody && !a.Allows("molly"));
+a.Set("molly", true, hired); a.Set("benji", true, hired);
+Check("several dealers", a.Allows("molly") && a.Allows("benji") && !a.Allows("jane"));
+a.Set("molly", false, hired);
+Check("untick one", !a.Allows("molly") && a.Allows("benji"));
+a.SetAll(true);
+Check("all includes later hires", a.Allows("someone new"));
+a.Set("jane", false, hired);
+Check("all but one", !a.All && a.Allows("molly") && a.Allows("benji") && !a.Allows("jane"));
+a.SetAll(false);
+Check("none", a.Nobody);
 
-Name("Dealer", true);
-Name("  dealers ", true);
-Name("DEALER 2", true);
-Name("Dealer Molly", true, "Molly");
-Name("Dealer: Molly", true, "Molly");
-Name("Dealer (Molly)", true, "Molly");
-Name("Dealership", false);
-Name("My dealer", false);
-Name("Casier", false);
-Name("", false);
-Name(null, false);
-
-Check("shared serves all", Rules.Serves("", "Molly"));
-Check("reserved ignores case", Rules.Serves("molly", "Molly"));
-Check("reserved refuses others", !Rules.Serves("Molly", "Benji"));
+var some = new Access(); some.Set("molly", true, hired);
+var back = Access.Read(Access.Write(new Dictionary<string, Access> { ["g1"] = new Access(true), ["g2"] = some, ["g3"] = new Access() }));
+Check("file keeps all", back["g1"].All);
+Check("file keeps a list", back["g2"].Allows("molly") && !back["g2"].Allows("benji"));
+Check("file keeps an emptied safe", back["g3"].Nobody);
+Check("untouched is left out", Access.Read(Access.Write(new Dictionary<string, Access> { ["shelf"] = new Access() { DefaultAll = false }, ["safe"] = new Access(true) { DefaultAll = true } })).Count == 0);
+Check("emptied safe is written", Access.Read(Access.Write(new Dictionary<string, Access> { ["safe"] = new Access() { DefaultAll = true } }))["safe"].Nobody);
 
 Check("restock below limit", Rules.NeedsStock(4, 5) && !Rules.NeedsStock(5, 5));
 

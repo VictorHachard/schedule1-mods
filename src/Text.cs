@@ -20,7 +20,13 @@ internal static class Text
     public static string OnMyWay => T("On my way, boss.", "J'y vais, patron.");
     public static string AfterDeal => T("I'll go right after this deal.", "J'y vais juste après ce deal.");
     public static string NothingToDo => T("I've got nowhere to go, boss.", "J'ai rien à faire là-bas, patron.");
-    public static string NeedSetup => T("I need a safe or a \"Dealer\" shelf.", "Il me faut un coffre ou une étagère \"Dealer\".");
+    public static string NeedSetup => T("I need a safe or a shelf. Tick my name on your clipboard.", "Il me faut un coffre ou une étagère. Coche mon nom sur ton clipboard.");
+
+    public static string WhoTakes => T("Who restocks here?", "Qui se sert ici ?");
+    public static string WhoStores => T("Who drops cash here?", "Qui dépose l'argent ici ?");
+    public static string Everyone => T("All dealers", "Tous les dealers");
+    public static string ShelfHint => T("Dealers only take packaged product.", "Les dealers ne prennent que le produit emballé.");
+    public static string VaultHint => T("No limit on the amount.", "Aucune limite de montant.");
 
     public static string Idle => T("Available", "Disponible");
     public static string Dealing => T("On a deal", "En plein deal");

@@ -7,7 +7,14 @@ Testé en solo sur la version **0.4.9f5** (branche Steam par défaut, IL2CPP) av
 ## Mise en place
 
 1. Achète un **coffre-fort** (*Safe*, Bleuball's Boutique) et pose-le dans une de tes propriétés. C'est tout pour l'argent.
-2. Avec le clipboard de gestion, renomme une étagère en **`Dealer`** et mets-y du produit **emballé**.
+2. Prends le clipboard de gestion, sélectionne une étagère, petite ou géante, et coche les dealers qui s'y servent. Mets-y du produit **emballé**.
+
+![Clipboard](docs/clipboard.png)
+
+- Une étagère ne sert à personne tant que rien n'est coché. Un coffre est ouvert à tous par défaut, et se règle de la même façon.
+- Tu peux sélectionner plusieurs rangements du même type et les régler d'un coup.
+- Décocher un dealer annule aussi son trajet en cours vers ce rangement.
+ de gestion, renomme une étagère en **`Dealer`** et mets-y du produit **emballé**.
 
 | Nom de l'étagère ou du coffre | Qui s'en sert |
 |---|---|
@@ -33,7 +40,8 @@ Une notification du jeu prévient s'il manque un coffre ou du stock, une fois pa
 ## Bon à savoir
 
 - L'argent et le produit restent des objets normaux du jeu : une partie sauvegardée avec le mod s'ouvre sans lui.
-- Les casiers et les lits ne sont jamais utilisés pour l'argent, pour ne pas toucher aux salaires des employés.
+- Les réglages sont rangés dans le dossier de la partie (`DealerLogistics.json`) et enregistrés avec elle. Si tu sauvegardes sans le mod, le jeu efface ce fichier : il faudra recocher.
+- Les casiers et les lits ne sont jamais utilisés, pour ne pas toucher aux salaires des employés.
 - Certaines propriétés, comme la Grange, ne sont pas accessibles à pied aux dealers. Ils marchent jusqu'à l'entrée, disparaissent quelques secondes à l'intérieur, puis repartent.
 - En multijoueur, seul l'hôte fait tourner les trajets. **Ce mode n'a pas été testé.**
 
@@ -52,7 +60,7 @@ Dans `UserData/MelonPreferences.cfg`, section `[DealerLogistics]` :
 
 ## Performances
 
-Le mod examine un dealer et une propriété à la fois, cinq fois par seconde. Mesuré en jeu avec 4 dealers : 0,007 ms par image en moyenne, 0,33 ms au pire.
+Le mod examine un dealer et une propriété à la fois, cinq fois par seconde. Mesuré en jeu avec 4 dealers : 0,005 ms par image en moyenne, 0,32 ms au pire.
 
 ## Compiler
 

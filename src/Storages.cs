@@ -14,7 +14,7 @@ internal sealed class Store
     public PlaceableStorageEntity Entity = null!;
     public GameProperty Property = null!;
     public bool IsVault, IsStock;
-    public string ReservedFor = "";
+    public Access Access = null!;
 
     public bool Alive => Entity != null && Entity.StorageEntity != null && !Entity.IsDestroyed;
     public Il2CppSystem.Collections.Generic.List<ItemSlot> Slots => Entity.StorageEntity.ItemSlots;
@@ -33,7 +33,7 @@ internal sealed class Store
     }
 }
 
-/// <summary>The safes and "Dealer" shelves of owned properties, refreshed one property per tick.</summary>
+/// <summary>The safes and shelves dealers may use, refreshed one property per tick.</summary>
 internal static class Storages
 {
     public const string SafeId = "safe";
@@ -72,12 +72,17 @@ internal static class Storages
         {
             var entity = items[i]?.TryCast<PlaceableStorageEntity>();
             if (entity == null || entity.StorageEntity == null) continue;
+            if (!CanBeUsed(entity)) continue;
+            var access = Assignments.For(entity);
+            if (access.Nobody) continue;
             bool vault = IsVault(entity);
-            bool stock = Rules.IsStockName(entity.Configuration?.Name?.Value ?? "", out string reserved);
-            if (vault || stock) found.Add(new Store { Entity = entity, Property = property, IsVault = vault, IsStock = stock, ReservedFor = reserved });
+            found.Add(new Store { Entity = entity, Property = property, IsVault = vault, IsStock = !vault, Access = access });
         }
         ByProperty[property.PropertyCode] = found;
     }
+
+    /// <summary>Lockers and beds hold the employees' wages: not for dealers.</summary>
+    public static bool CanBeUsed(PlaceableStorageEntity entity) => entity.ItemInstance?.ID is not (null or "locker" or "bed");
 
     public static bool IsVault(PlaceableStorageEntity? entity) => entity?.ItemInstance?.ID == SafeId;
 
@@ -89,7 +94,6 @@ internal static class Storages
 
     public static bool AnyFor(string dealer) => Nearest(Vector3.zero, dealer, _ => true) != null;
 
-    // A storage reserved for this dealer wins over a closer shared one.
     private static Store? Nearest(Vector3 from, string dealer, Func<Store, bool> usable)
     {
         Store? best = null;
@@ -97,8 +101,8 @@ internal static class Storages
         foreach (var list in ByProperty.Values)
             foreach (var s in list)
             {
-                if (!s.Alive || !Rules.Serves(s.ReservedFor, dealer) || !usable(s)) continue;
-                float score = (s.Entrance - from).magnitude - (s.ReservedFor.Length > 0 ? 100000f : 0f);
+                if (!s.Alive || !s.Access.Allows(dealer) || !usable(s)) continue;
+                float score = (s.Entrance - from).magnitude;
                 if (score < bestScore) { best = s; bestScore = score; }
             }
         return best;

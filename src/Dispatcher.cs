@@ -69,7 +69,7 @@ internal static class Dispatcher
         int running = Records.Values.Count(x => x.Trip != null);
         if (running >= Mod.MaxTrips.Value && !r.WantsDeposit && !r.WantsRestock) return;
 
-        var vault = deposit ? Storages.NearestVault(d.transform.position, d.FirstName) : null;
+        var vault = deposit ? Storages.NearestVault(d.transform.position, d.ID) : null;
         var stock = restock ? FindStock(d, d.transform.position) : null;
         // Already going to a property: top up from its shelf on the same trip.
         if (stock == null && vault != null)
@@ -110,7 +110,7 @@ internal static class Dispatcher
     // ---- the two jobs ----
 
     public static Store? FindStock(Dealer d, Vector3 from) =>
-        Storages.NearestStock(from, d.FirstName, item => d.Inventory.GetCapacityForItem(item) > 0);
+        Storages.NearestStock(from, d.ID, item => d.Inventory.GetCapacityForItem(item) > 0);
 
     public static void Deposit(Dealer d, Store vault)
     {
@@ -150,9 +150,9 @@ internal static class Dispatcher
     {
         var r = RecordOf(d);
         Storages.ScanAll();
-        if (!Storages.AnyFor(d.FirstName)) return Text.NeedSetup;
+        if (!Storages.AnyFor(d.ID)) return Text.NeedSetup;
         var from = d.transform.position;
-        r.WantsDeposit = d.Cash >= 1f && Storages.NearestVault(from, d.FirstName) != null;
+        r.WantsDeposit = d.Cash >= 1f && Storages.NearestVault(from, d.ID) != null;
         r.WantsRestock = FindStock(d, from) != null;
         if (r.Trip != null) return Text.OnMyWay;
         if (!r.WantsDeposit && !r.WantsRestock) return Text.NothingToDo;

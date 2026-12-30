@@ -66,7 +66,14 @@ internal sealed class Trip
         }
         if (_stops.Count == 0) return Finish();
         var (store, deposit) = _stops.Peek();
-        if (!store.Alive) { _stops.Dequeue(); _stage = Stage.Leave; return true; }
+        // Picked up, sold, or unticked on the clipboard while they were on their way.
+        if (!store.Alive || !store.Access.Allows(_dealer.ID))
+        {
+            Hide(false);
+            _stops.Dequeue();
+            _stage = Stage.Leave;
+            return true;
+        }
 
         switch (_stage)
         {
