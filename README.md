@@ -14,12 +14,6 @@ Testé en solo sur la version **0.4.9f5** (branche Steam par défaut, IL2CPP) av
 - Une étagère ne sert à personne tant que rien n'est coché. Un coffre est ouvert à tous par défaut, et se règle de la même façon.
 - Tu peux sélectionner plusieurs rangements du même type et les régler d'un coup.
 - Décocher un dealer annule aussi son trajet en cours vers ce rangement.
- de gestion, renomme une étagère en **`Dealer`** et mets-y du produit **emballé**.
-
-| Nom de l'étagère ou du coffre | Qui s'en sert |
-|---|---|
-| `Dealer`, `Dealers`, `Dealer 2` | tous les dealers |
-| `Dealer Molly` | Molly seulement, en priorité sur les autres |
 
 ## Ce que ça change
 
