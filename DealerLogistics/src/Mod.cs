@@ -9,13 +9,13 @@ namespace DealerLogistics;
 
 public sealed class Mod : MelonMod
 {
-    public const string Version = "1.2.0";
+    public const string Version = "1.3.0";
 
     // One small step at a time: each tick looks at one dealer and one property, never at everything.
     private const float TickSeconds = 0.2f;
 
     internal static MelonLogger.Instance Log = null!;
-    internal static MelonPreferences_Entry<int> MinCash = null!, RestockBelow = null!, TopUpBelow = null!, MaxTrips = null!;
+    internal static MelonPreferences_Entry<int> MinCash = null!, RestockBelow = null!, TopUpBelow = null!, MaxTrips = null!, InventorySlots = null!, MaxCustomers = null!;
     internal static MelonPreferences_Entry<float> TripSpeed = null!;
     internal static MelonPreferences_Entry<bool> Automatic = null!, Notify = null!;
 
@@ -33,6 +33,8 @@ public sealed class Mod : MelonMod
         TopUpBelow = c.CreateEntry("TopUpBelow", 30, "Top up below", "On a trip to the safe, a dealer also takes product from the same property when carrying fewer packaged units than this.");
         MaxTrips = c.CreateEntry("MaxTrips", 3, "Dealers out at once", "Limits how many dealers are on a trip at the same time.");
         TripSpeed = c.CreateEntry("TripSpeed", 2f, "Walking speed on trips", "1 is the normal pace, which can take hours of game time across town.");
+        InventorySlots = c.CreateEntry("InventorySlots", 10, "Dealer inventory slots", "The game gives 5. Takes effect when a save is loaded.");
+        MaxCustomers = c.CreateEntry("MaxCustomers", 0, "Customers per dealer", "0: as many as people in the dealer's district, 10 to 14. Otherwise the same number for all.");
         Notify = c.CreateEntry("Notifications", true, "Problem notifications", "At most one a day per dealer and problem.");
         Log.Msg($"Ready (game {Application.version}).");
     }
@@ -43,6 +45,7 @@ public sealed class Mod : MelonMod
         Dispatcher.Reset();
         Storages.Reset();
         Assignments.Reset();
+        Districts.Reset();
         Reported.Clear();
     }
 
@@ -57,6 +60,7 @@ public sealed class Mod : MelonMod
             Assignments.EnsureLoaded();
             Storages.ScanNextProperty();
             Dispatcher.Tick();
+            Districts.Tick();
         });
         Guard("dealer app", DealerApp.Tick);
         Guard("vault menu", VaultMenu.Tick);

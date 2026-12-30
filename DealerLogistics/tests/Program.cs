@@ -79,5 +79,9 @@ var kept = Access.Read(Access.Write(new Dictionary<string, Access> { ["safe"] = 
 Check("file keeps the minimum", kept.Count == 1 && kept["safe"].All && kept["safe"].MinCash == 2000);
 Check("older file still opens", Access.Read("{\"Version\":1,\"Storages\":{\"g\":[\"molly\"]}}")["g"] is { MinCash: null } old && old.Allows("molly"));
 
+string both = Access.Write(new Dictionary<string, Access> { ["safe"] = safe }, new[] { "molly", "brad" });
+Check("file keeps districts", Access.ReadDistricts(both).SetEquals(new[] { "brad", "molly" }) && Access.Read(both)["safe"].MinCash == 2000);
+Check("file without districts", Access.ReadDistricts("{\"Version\":1,\"Storages\":{}}").Count == 0);
+
 Console.WriteLine($"{run - failed}/{run} passed");
 return failed == 0 ? 0 : 1;

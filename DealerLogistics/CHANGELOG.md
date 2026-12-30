@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.0
+
+- Dix cases d'inventaire par dealer au lieu de cinq.
+- Un dealer peut avoir autant de clients que son quartier compte d'habitants : 14 à Northtown, 11 à Downtown et aux Docks, 10 ailleurs.
+- « Tout le quartier » dans l'appli Dealers : il prend tous les clients débloqués de son quartier qui n'ont pas de dealer, puis les nouveaux.
+
 ## 1.2.0
 
 - Le produit d'une étagère est partagé entre les dealers cochés, en comptant ce que chacun a déjà : le premier arrivé ne prend plus tout.

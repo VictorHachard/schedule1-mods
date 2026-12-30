@@ -31,11 +31,17 @@ Testé en solo sur la version **0.4.9f5** (branche Steam par défaut, IL2CPP) av
 
 ![Appli Dealers](docs/appli-dealers.png)
 
+**Plus de place et de clients.** Un dealer a dix cases d'inventaire au lieu de cinq, et autant de clients que son quartier compte d'habitants : 14 à Northtown, 11 à Downtown et aux Docks, 10 ailleurs.
+
+**Tout le quartier : oui / non**, dans la même appli, lui confie son quartier entier. Il prend les clients débloqués qui n'ont pas de dealer, puis les nouveaux au fur et à mesure. Ceux que tu as donnés à un autre dealer ne bougent pas. Retirer à la main un client de son quartier coupe l'option.
+
 Une notification du jeu prévient s'il manque un coffre ou du stock, une fois par jour et par dealer au maximum.
+
+![Tout le quartier](docs/quartier.png)
 
 ## Bon à savoir
 
-- L'argent et le produit restent des objets normaux du jeu : une partie sauvegardée avec le mod s'ouvre sans lui.
+- L'argent et le produit restent des objets normaux du jeu : une partie sauvegardée avec le mod s'ouvre sans lui. **Exception** : avant d'enlever le mod, vide les cases 6 à 10 des dealers, que le jeu ne connaît pas.
 - Les réglages sont rangés dans le dossier de la partie (`DealerLogistics.json`) et enregistrés avec elle. Si tu sauvegardes sans le mod, le jeu efface ce fichier : il faudra recocher.
 - Les casiers et les lits ne sont jamais utilisés, pour ne pas toucher aux salaires des employés.
 - Certaines propriétés, comme la Grange, ne sont pas accessibles à pied aux dealers. Ils marchent jusqu'à l'entrée, disparaissent quelques secondes à l'intérieur, puis repartent.
@@ -52,6 +58,8 @@ Dans `UserData/MelonPreferences.cfg`, section `[DealerLogistics]` :
 | `RestockBelow` | `5` | se réapprovisionne en dessous de ce nombre d'unités |
 | `TopUpBelow` | `30` | en allant au coffre, prend aussi du produit dans la même propriété en dessous de ce nombre d'unités |
 | `MaxTrips` | `3` | dealers en trajet en même temps |
+| `InventorySlots` | `10` | cases d'inventaire des dealers, 20 au plus. Compte au chargement de la partie |
+| `MaxCustomers` | `0` | clients par dealer. `0` : autant que d'habitants dans son quartier |
 | `TripSpeed` | `2.0` | allure pendant les trajets, `1` étant la marche normale |
 | `Notifications` | `true` | alertes en cas de problème |
 

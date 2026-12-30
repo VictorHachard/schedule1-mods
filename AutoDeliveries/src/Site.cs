@@ -80,20 +80,30 @@ internal sealed class Site
     {
         var found = new List<Route>();
         string source = dock.GUID.ToString();
+        // Routes given to the property replace those of its handlers.
+        var shared = SharedRoutes.Of(_property);
         foreach (var e in _property.Employees)
         {
             var handler = e.TryCast<Packager>();
             if (handler == null || handler.Fired) continue;
-            foreach (var r in handler.configuration.Routes.Routes)
+            // Without a bed they stay idle even when paid, and the van would never leave.
+            bool works = handler.PaidForToday && handler.GetHome() != null;
+            if (shared.Length > 0)
             {
-                if (r.Source == null || r.Destination == null || r.Source.GUID.ToString() != source) continue;
-                HasRoute = true;
-                // Without a bed they stay idle even when paid, and the van would never leave.
-                if (!handler.PaidForToday || handler.GetHome() == null) continue;
-                HasWorker = true;
-                var filter = r.Filter;
-                found.Add(new Route(SlotsOf(r.Destination), id => filter.DoesItemMeetFilter(Sample(id))));
+                foreach (var r in shared) Add(r, works);
+                if (works) break;
             }
+            else foreach (var r in handler.configuration.Routes.Routes) Add(r, works);
+        }
+
+        void Add(AdvancedTransitRoute r, bool works)
+        {
+            if (r.Source == null || r.Destination == null || r.Source.GUID.ToString() != source) return;
+            HasRoute = true;
+            if (!works) return;
+            HasWorker = true;
+            var filter = r.Filter;
+            found.Add(new Route(SlotsOf(r.Destination), id => filter.DoesItemMeetFilter(Sample(id))));
         }
         return found;
     }

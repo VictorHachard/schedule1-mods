@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.0
+
+- Reconnaît les routes données à toute une propriété avec le mod Supply Lines.
+
 ## 1.1.1
 
 - Plus de commande quand le manutentionnaire du quai n'a pas de lit : il ne travaille pas, et le van serait resté plein.

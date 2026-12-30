@@ -16,9 +16,13 @@ internal static class Assignments
     private static UnityAction? _onSaved;
     private static bool _loaded;
 
+    /// <summary>The IDs of the dealers in charge of their whole district.</summary>
+    public static HashSet<string> Districts { get; private set; } = new();
+
     public static void Reset()
     {
         _all = new();
+        Districts = new();
         _loaded = false;
     }
 
@@ -45,7 +49,9 @@ internal static class Assignments
 
         string path = FilePath;
         if (!File.Exists(path)) return;
-        _all = Access.Read(File.ReadAllText(path));
+        string json = File.ReadAllText(path);
+        _all = Access.Read(json);
+        Districts = Access.ReadDistricts(json);
         Mod.Log.Msg($"{_all.Count} storage settings loaded.");
     }
 
@@ -56,7 +62,7 @@ internal static class Assignments
         // Leaving the game, or a client in someone else's: nothing of ours to write.
         if (!_loaded || !Dispatcher.GameReady) return;
         string path = FilePath;
-        File.WriteAllText(path + ".tmp", Access.Write(_all));
+        File.WriteAllText(path + ".tmp", Access.Write(_all, Districts));
         File.Move(path + ".tmp", path, true);
     }
 }

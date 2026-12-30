@@ -48,11 +48,14 @@ public sealed class Access
         public int Version { get; set; } = 1;
         public Dictionary<string, List<string>> Storages { get; set; } = new();
         public Dictionary<string, int> MinCash { get; set; } = new();
+        public List<string> Districts { get; set; } = new();
     }
 
-    public static string Write(IReadOnlyDictionary<string, Access> all)
+    /// <param name="districts">The dealers in charge of their whole district.</param>
+    public static string Write(IReadOnlyDictionary<string, Access> all, IEnumerable<string>? districts = null)
     {
         var doc = new Document();
+        if (districts != null) doc.Districts.AddRange(districts.OrderBy(x => x));
         foreach (var (guid, access) in all)
         {
             if (access.IsDefault) continue;
@@ -61,6 +64,8 @@ public sealed class Access
         }
         return JsonSerializer.Serialize(doc, new JsonSerializerOptions { WriteIndented = true });
     }
+
+    public static HashSet<string> ReadDistricts(string json) => new((JsonSerializer.Deserialize<Document>(json) ?? new Document()).Districts);
 
     public static Dictionary<string, Access> Read(string json)
     {

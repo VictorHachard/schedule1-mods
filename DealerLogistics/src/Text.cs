@@ -29,6 +29,8 @@ internal static class Text
     public static string DropFrom => T("Drop from", "Dépôt dès");
     public static string VaultHint => T("No limit on the amount.", "Aucune limite de montant.");
 
+    public static string District(bool on) => on ? T("Whole district: yes", "Tout le quartier : oui") : T("Whole district: no", "Tout le quartier : non");
+
     public static string Idle => T("Available", "Disponible");
     public static string Dealing => T("On a deal", "En plein deal");
     public static string Waiting => T("Leaving after the deal", "Part après le deal");
