@@ -9,8 +9,11 @@ Testé en solo sur la version **0.4.9f5** (branche Steam par défaut, IL2CPP) av
 1. Avec le clipboard, donne à un **manutentionnaire** un trajet **quai de chargement → étagère**. C'est lui qui range ce qui arrive.
 2. Dans l'appli **Livraisons**, ouvre une boutique, choisis la destination et appuie sur **Garder en stock**.
 3. Indique les quantités à garder, puis **Enregistrer**. Mets 0 pour ne plus suivre un article.
+4. **Commande auto : oui / non** coupe les commandes automatiques de cette liste sans perdre tes quantités.
 
 ![Garder en stock](docs/garder-en-stock.png)
+
+Commander soi-même reste possible à tout moment avec le bouton **Commander** habituel, que l'auto soit activé ou non.
 
 Toutes les propriétés qui ont un quai fonctionnent, avec toutes les boutiques débloquées de l'appli. Une propriété sans quai ne peut pas être livrée : c'est une limite du jeu.
 

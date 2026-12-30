@@ -12,6 +12,8 @@ internal static class Stocks
     {
         public string Shop { get; set; } = "";
         public string Property { get; set; } = "";
+        /// <summary>Off: the quantities are kept, but only the player orders.</summary>
+        public bool Automatic { get; set; } = true;
         public Dictionary<string, int> Items { get; set; } = new();
     }
 
@@ -25,10 +27,10 @@ internal static class Stocks
     public static Stock? Find(string shop, string property) =>
         _all.Find(s => s.Shop == shop && s.Property == property);
 
-    public static void Set(string shop, string property, Dictionary<string, int> items)
+    public static void Set(string shop, string property, Dictionary<string, int> items, bool automatic)
     {
         _all.RemoveAll(s => s.Shop == shop && s.Property == property);
-        if (items.Count > 0) _all.Add(new Stock { Shop = shop, Property = property, Items = items });
+        if (items.Count > 0) _all.Add(new Stock { Shop = shop, Property = property, Items = items, Automatic = automatic });
     }
 
     public static void Reset()

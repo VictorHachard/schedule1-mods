@@ -8,7 +8,7 @@ using UnityEngine;
 
 namespace AutoDeliveries;
 
-internal enum State { Stocked, OnTheWay, ShopClosed, NoDock, NoRoute, Unpaid, DockBusy, NoRoom, NoMoney, Refused }
+internal enum State { Stocked, Off, OnTheWay, ShopClosed, NoDock, NoRoute, Unpaid, DockBusy, NoRoom, NoMoney, Refused }
 
 /// <summary>Looks at one stock list at a time and orders through the shop's own page in the Deliveries app.</summary>
 internal static class Orders
@@ -49,6 +49,7 @@ internal static class Orders
 
     private static State Examine(DeliveryApp app, DeliveryShop shop, Property property, Stocks.Stock stock)
     {
+        if (!stock.Automatic) return State.Off;
         if (!IsOpenToPlayer(app, shop)) return State.ShopClosed;
         if (shop.HasActiveDelivery()) return State.OnTheWay;
 
