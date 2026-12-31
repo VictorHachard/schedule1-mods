@@ -1,6 +1,8 @@
 using Il2CppScheduleOne.DevUtilities;
 using Il2CppScheduleOne.ObjectScripts;
 using Il2CppScheduleOne.Persistence;
+using MelonLoader.Utils;
+using Shared;
 using UnityEngine.Events;
 
 namespace DealerLogistics;
@@ -11,7 +13,6 @@ namespace DealerLogistics;
 /// </summary>
 internal static class Assignments
 {
-    private const string FileName = "DealerLogistics.json";
     private static Dictionary<string, Access> _all = new();
     private static UnityAction? _onSaved;
     private static bool _loaded;
@@ -47,22 +48,19 @@ internal static class Assignments
         saves.onSaveComplete.RemoveListener(_onSaved);
         saves.onSaveComplete.AddListener(_onSaved);
 
-        string path = FilePath;
-        if (!File.Exists(path)) return;
-        string json = File.ReadAllText(path);
-        _all = Access.Read(json);
-        Districts = Access.ReadDistricts(json);
+        var saved = File.Read(json => Tuple.Create(Access.Read(json), Access.ReadDistricts(json)), out string? problem);
+        if (problem != null) Mod.Log.Warning(problem);
+        if (saved == null) return;
+        (_all, Districts) = saved;
         Mod.Log.Msg($"{_all.Count} storage settings loaded.");
     }
 
-    private static string FilePath => Path.Combine(Singleton<LoadManager>.Instance.LoadedGameFolderPath, FileName);
+    private static SaveFile File => new(Singleton<LoadManager>.Instance.LoadedGameFolderPath, "DealerLogistics.json", Path.Combine(MelonEnvironment.UserDataDirectory, "DealerLogistics"));
 
     private static void Save()
     {
         // Leaving the game, or a client in someone else's: nothing of ours to write.
         if (!_loaded || !Dispatcher.GameReady) return;
-        string path = FilePath;
-        File.WriteAllText(path + ".tmp", Access.Write(_all, Districts));
-        File.Move(path + ".tmp", path, true);
+        File.Write(Access.Write(_all, Districts));
     }
 }

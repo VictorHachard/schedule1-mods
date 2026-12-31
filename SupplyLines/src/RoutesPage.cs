@@ -101,7 +101,10 @@ internal static class RoutesPage
         int n = _page * PerPage + index;
         if (n >= _place!.Routes.Count) return;
         // A handler already on it finishes the trip: what they carry has to go somewhere.
+        var route = _place.Routes[n];
         _place.Routes.RemoveAt(n);
+        // Otherwise the game's clock keeps it alive.
+        if (route.Mover == null) route.Game.Destroy();
         Refresh();
     }
 

@@ -41,11 +41,11 @@ Une notification du jeu prévient s'il manque un coffre ou du stock, une fois pa
 
 ## Bon à savoir
 
-- L'argent et le produit restent des objets normaux du jeu : une partie sauvegardée avec le mod s'ouvre sans lui. **Exception** : avant d'enlever le mod, vide les cases 6 à 10 des dealers, que le jeu ne connaît pas.
-- Les réglages sont rangés dans le dossier de la partie (`DealerLogistics.json`) et enregistrés avec elle. Si tu sauvegardes sans le mod, le jeu efface ce fichier : il faudra recocher.
+- L'argent et le produit restent des objets normaux du jeu : une partie sauvegardée avec le mod s'ouvre sans lui. Ce que portent les cases 6 à 10 des dealers, que le jeu ne connaît pas, est enregistré dans leur réserve : rien n'est perdu.
+- Les réglages sont rangés dans le dossier de la partie (`DealerLogistics.json`) et enregistrés avec elle. Si tu sauvegardes sans le mod, le jeu efface ce fichier : le mod reprend alors sa copie, dans `UserData/DealerLogistics`.
 - Les casiers et les lits ne sont jamais utilisés, pour ne pas toucher aux salaires des employés.
 - Certaines propriétés, comme la Grange, ne sont pas accessibles à pied aux dealers. Ils marchent jusqu'à l'entrée, disparaissent quelques secondes à l'intérieur, puis repartent.
-- En multijoueur, seul l'hôte fait tourner les trajets. **Ce mode n'a pas été testé.**
+- En multijoueur, seul l'hôte fait tourner les trajets. Testé à deux joueurs sur le même PC, pas encore par Steam. Chaque joueur doit avoir le mod, avec le même `InventorySlots`.
 
 ## Réglages
 
@@ -58,7 +58,7 @@ Dans `UserData/MelonPreferences.cfg`, section `[DealerLogistics]` :
 | `RestockBelow` | `5` | se réapprovisionne en dessous de ce nombre d'unités |
 | `TopUpBelow` | `30` | en allant au coffre, prend aussi du produit dans la même propriété en dessous de ce nombre d'unités |
 | `MaxTrips` | `3` | dealers en trajet en même temps |
-| `InventorySlots` | `10` | cases d'inventaire des dealers, 20 au plus. Compte au chargement de la partie |
+| `InventorySlots` | `10` | cases d'inventaire des dealers, 15 au plus. Compte au chargement de la partie |
 | `MaxCustomers` | `0` | clients par dealer. `0` : autant que d'habitants dans son quartier |
 | `TripSpeed` | `2.0` | allure pendant les trajets, `1` étant la marche normale |
 | `Notifications` | `true` | alertes en cas de problème |

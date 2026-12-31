@@ -26,7 +26,7 @@ internal static class Text
         "Commande automatique coupée ici. Tes quantités sont gardées, et tu commandes toi-même.");
     public static string Auto(bool on) => on ? T("Auto order: on", "Commande auto : oui") : T("Auto order: off", "Commande auto : non");
     public static string Here(int n) => T($"{n} here", $"{n} ici");
-    public static string Kept(int have, int target) => $"stock {have}/{target}";
+    public static string Kept(int have, int target, int coming) => coming > 0 ? $"stock {have}/{target} (+{coming})" : $"stock {have}/{target}";
     public static string Ordered(float cost) => T($"Ordered: ${cost:N0}", $"Commandé : ${cost:N0}");
 
     public static string Problem(State s) => s switch

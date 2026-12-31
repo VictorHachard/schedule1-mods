@@ -55,7 +55,10 @@ internal sealed class Site
     /// <summary>On the shelves and in the hands of the employees.</summary>
     public int Here(string item) => _count.TryGetValue(item, out int n) ? n : 0;
 
-    public int HereOrComing(string item) => Here(item) + (_coming.TryGetValue(item, out int n) ? n : 0);
+    /// <summary>In a van that is on its way or still being unloaded.</summary>
+    public int Coming(string item) => _coming.TryGetValue(item, out int n) ? n : 0;
+
+    public int HereOrComing(string item) => Here(item) + Coming(item);
 
     /// <summary>The free docks, each with the routes that empty it, once room is set aside for what is on its way.</summary>
     public List<(int Index, List<Route> Routes)> FreeDocks()

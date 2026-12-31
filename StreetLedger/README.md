@@ -18,9 +18,9 @@ Le total est ce qui te revient : la commission des dealers est déjà déduite. 
 
 ## Bon à savoir
 
-- Le jeu garde ses 500 dernières ventes : l'appli n'est donc pas vide au départ. Le mod garde ensuite tout l'historique, dans le dossier de la partie (`StreetLedger.json`). Si tu sauvegardes sans le mod, le jeu efface ce fichier et il ne reste que ces 500 ventes.
+- Le jeu garde ses 500 dernières ventes : l'appli n'est donc pas vide au départ. Le mod garde ensuite tout l'historique, dans le dossier de la partie (`StreetLedger.json`). Si tu sauvegardes sans le mod, le jeu efface ce fichier : le mod reprend alors sa copie, dans `UserData/StreetLedger`.
 - Le jeu ne note pas quel dealer a vendu. La vente est comptée pour celui qui a ce client au moment où elle est enregistrée.
-- En multijoueur, chaque joueur qui a le mod voit l'appli, mais seul l'hôte garde plus de 500 ventes. **Ce mode n'a pas été testé.**
+- En multijoueur, chaque joueur qui a le mod voit l'appli, mais seul l'hôte garde plus de 500 ventes. Testé à deux joueurs sur le même PC, pas encore par Steam.
 
 ## Compiler
 

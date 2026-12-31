@@ -11,7 +11,7 @@ namespace AutoDeliveries;
 
 public sealed class Mod : MelonMod
 {
-    public const string Version = "1.2.0";
+    public const string Version = "1.2.1";
 
     // One stock list per second is plenty: a delivery takes an hour of game time or more.
     private const float OrderSeconds = 1f, PageSeconds = 0.1f;

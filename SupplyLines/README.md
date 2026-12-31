@@ -30,9 +30,9 @@ Chaque route affiche son état : en cours, attend quelqu'un, rien à prendre, ar
 ## Bon à savoir
 
 - Un manutentionnaire doit toujours avoir un lit et être payé.
-- Les routes sont rangées dans le dossier de la partie (`SupplyLines.json`). Si tu sauvegardes sans le mod, le jeu efface ce fichier.
+- Les routes sont rangées dans le dossier de la partie (`SupplyLines.json`). Si tu sauvegardes sans le mod, le jeu efface ce fichier : le mod reprend alors sa copie, dans `UserData/SupplyLines`.
 - [Auto Deliveries](../AutoDeliveries) reconnaît ces routes pour savoir quels quais sont vidés.
-- En multijoueur, seul l'hôte règle les routes. **Ce mode n'a pas été testé.**
+- En multijoueur, seul l'hôte règle les routes. Testé à deux joueurs sur le même PC, pas encore par Steam.
 
 ## Réglages
 

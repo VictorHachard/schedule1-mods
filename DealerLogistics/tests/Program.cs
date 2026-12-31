@@ -91,5 +91,29 @@ bool level = true;
 for (float x = 1000; x < 3_000_000; x = Rules.NextCash(x, 9e6f, true)) level &= Rules.NextCash(Rules.NextCash(x, 9e6f, true), 9e6f, false) == x;
 Check("wheel down undoes wheel up", level);
 
+// What the save holds without the mod: five pockets and the game's own reserve.
+string Item(string id, int n) => System.Text.Json.JsonSerializer.Serialize(new { DataType = "ItemData", ID = id, Quantity = n, Note = "\"quoted\" é" });
+string Set(params string[] items) => System.Text.Json.JsonSerializer.Serialize(new { Items = items, SlotFilters = new[] { 1, 2 } });
+string DealerDoc(params string[] reserve) => System.Text.Json.JsonSerializer.Serialize(new { ID = "benji", Cash = 12.5f, OverflowItems = new { Items = reserve } });
+string[] Pack(int count, params (int At, string Item)[] held)
+{
+    var all = Enumerable.Repeat(Item("", 0), count).ToArray();
+    foreach (var (at, item) in held) all[at] = item;
+    return all;
+}
+(string, int)[] Held(string json, bool reserve)
+{
+    var root = System.Text.Json.Nodes.JsonNode.Parse(json)!;
+    return (reserve ? root["OverflowItems"]! : root)["Items"]!.AsArray().Select(x => System.Text.Json.Nodes.JsonNode.Parse((string)x!)!).Select(x => ((string)x["ID"]!, (int)x["Quantity"]!)).ToArray();
+}
+Check("five pockets: nothing to do", Reserve.Fill(DealerDoc(Pack(10)), Set(Pack(5, (4, Item("a", 1))))) == null);
+Check("extra pockets empty: nothing to do", Reserve.Fill(DealerDoc(Pack(10)), Set(Pack(10, (4, Item("a", 1))))) == null);
+var filled = Reserve.Fill(DealerDoc(Pack(10, (0, Item("old", 2)))), Set(Pack(10, (0, Item("a", 1)), (5, Item("b", 20)), (9, Item("c", 3)))))!.Value;
+Check("extra pockets go to the reserve", Held(filled.Dealer, true).Where(x => x.Item1 != "").SequenceEqual(new[] { ("old", 2), ("b", 20), ("c", 3) }));
+Check("and only there", Held(filled.Pockets, false).Where(x => x.Item1 != "").SequenceEqual(new[] { ("a", 1) }) && Held(filled.Pockets, false).Length == 10);
+Check("the rest is as it was", filled.Dealer.Contains("12.5") && filled.Pockets.Contains("SlotFilters") && (string)System.Text.Json.Nodes.JsonNode.Parse((string)System.Text.Json.Nodes.JsonNode.Parse(filled.Dealer)!["OverflowItems"]!["Items"]![1]!)!["Note"]! == "\"quoted\" é");
+var tight = Reserve.Fill(DealerDoc(Pack(1)), Set(Pack(7, (5, Item("b", 20)), (6, Item("c", 3)))))!.Value;
+Check("reserve full: the others stay, and it says so", tight.Left == 1 && filled.Left == 0 && Held(tight.Dealer, true)[0] == ("b", 20) && Held(tight.Pockets, false)[6] == ("c", 3) && Held(tight.Pockets, false)[5].Item1 == "");
+
 Console.WriteLine($"{run - failed}/{run} passed");
 return failed == 0 ? 0 : 1;

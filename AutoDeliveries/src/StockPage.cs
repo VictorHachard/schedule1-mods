@@ -30,7 +30,9 @@ internal static class StockPage
 
     private static readonly Color On = new(0.25f, 0.6f, 0.35f), Dim = new(1f, 1f, 1f, 0.12f);
     private static readonly Dictionary<string, Page> Pages = new();
+    private const float CountSeconds = 1f;
     private static Page? _shown;
+    private static float _nextCount;
 
     public static void Reset()
     {
@@ -55,12 +57,37 @@ internal static class StockPage
 
         string code = open.MatchingShopInterfaceCode;
         if (!Pages.TryGetValue(code, out var page)) Pages[code] = page = Build(open);
+        if (_shown != page) Preselect(open);
         string? place = open.destinationProperty?.PropertyCode;
-        if (_shown == page && page.Place == place) return;
+        bool same = _shown == page && page.Place == place;
+        // The shelves and the vans go on living while the page is open.
+        if (same && Time.time < _nextCount) return;
+        _nextCount = Time.time + CountSeconds;
+        if (same)
+        {
+            Refresh(page);
+            return;
+        }
         _shown = page;
         page.Place = place;
         if (page.Editing) FillIn(page);
         Refresh(page);
+    }
+
+    /// <summary>
+    /// The game forgets the destination each time it starts, and without one the page has no stock to
+    /// show. A destination the player has chosen is never changed.
+    /// </summary>
+    private static void Preselect(DeliveryShop shop)
+    {
+        if (shop.destinationProperty != null) return;
+        foreach (var stock in Stocks.All)
+        {
+            if (stock.Shop != shop.MatchingShopInterfaceCode || Site.Find(stock.Property) is not { } property) continue;
+            shop.destinationProperty = property;
+            shop.RefreshDestinationUI();
+            return;
+        }
     }
 
     private static void Enter(Page p)
@@ -115,7 +142,7 @@ internal static class StockPage
             string id = p.Shop.listingEntries[i].MatchingListing.Item.ID;
             p.Tags[i].text = site == null ? ""
                 : p.Editing ? Text.Here(site.Here(id))
-                : stock!.Items.TryGetValue(id, out int target) ? Text.Kept(site.Here(id), target) : "";
+                : stock!.Items.TryGetValue(id, out int target) ? Text.Kept(site.Here(id), target, site.Coming(id)) : "";
         }
         if (!p.Editing) return;
         if (property == null) { p.Info.text = Text.PickPlace; return; }

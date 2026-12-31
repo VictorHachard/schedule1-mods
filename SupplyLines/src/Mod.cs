@@ -11,7 +11,7 @@ namespace SupplyLines;
 
 public sealed class Mod : MelonMod
 {
-    public const string Version = "1.0.1";
+    public const string Version = "1.0.2";
 
     internal static MelonLogger.Instance Log = null!;
     internal static MelonPreferences_Entry<int> Small = null!, Medium = null!, Large = null!;

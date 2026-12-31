@@ -32,8 +32,8 @@ Une notification prévient à chaque commande, ou si quelque chose bloque depuis
 
 - Une boutique ne fait qu'une livraison à la fois, et un quai ne reçoit qu'un van à la fois.
 - Rien n'est commandé pendant que l'appli Livraisons est ouverte.
-- Les réglages sont rangés dans le dossier de la partie (`AutoDeliveries.json`). Si tu sauvegardes sans le mod, le jeu efface ce fichier : il faudra les refaire.
-- En multijoueur, seul l'hôte commande. **Ce mode n'a pas été testé.**
+- Les réglages sont rangés dans le dossier de la partie (`AutoDeliveries.json`). Si tu sauvegardes sans le mod, le jeu efface ce fichier : le mod reprend alors sa copie, dans `UserData/AutoDeliveries`.
+- En multijoueur, seul l'hôte commande. Testé à deux joueurs sur le même PC, pas encore par Steam.
 
 ## Réglages
 

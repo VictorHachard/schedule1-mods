@@ -1,6 +1,8 @@
 using System.Text.Json;
 using Il2CppScheduleOne.DevUtilities;
 using Il2CppScheduleOne.Persistence;
+using MelonLoader.Utils;
+using Shared;
 using UnityEngine.Events;
 
 namespace AutoDeliveries;
@@ -17,7 +19,6 @@ internal static class Stocks
         public Dictionary<string, int> Items { get; set; } = new();
     }
 
-    private const string FileName = "AutoDeliveries.json";
     private static List<Stock> _all = new();
     private static UnityAction? _onSaved;
     private static bool _loaded;
@@ -50,19 +51,18 @@ internal static class Stocks
         saves.onSaveComplete.RemoveListener(_onSaved);
         saves.onSaveComplete.AddListener(_onSaved);
 
-        string path = FilePath;
-        if (!File.Exists(path)) return;
-        _all = JsonSerializer.Deserialize<List<Stock>>(File.ReadAllText(path)) ?? new();
+        var saved = File.Read(json => JsonSerializer.Deserialize<List<Stock>>(json) ?? new(), out string? problem);
+        if (problem != null) Mod.Log.Warning(problem);
+        if (saved == null) return;
+        _all = saved;
         Mod.Log.Msg($"{_all.Count} stock lists loaded.");
     }
 
-    private static string FilePath => Path.Combine(Singleton<LoadManager>.Instance.LoadedGameFolderPath, FileName);
+    private static SaveFile File => new(Singleton<LoadManager>.Instance.LoadedGameFolderPath, "AutoDeliveries.json", Path.Combine(MelonEnvironment.UserDataDirectory, "AutoDeliveries"));
 
     private static void Save()
     {
         if (!_loaded || !Mod.IsHostInGame) return;
-        string path = FilePath;
-        File.WriteAllText(path + ".tmp", JsonSerializer.Serialize(_all, new JsonSerializerOptions { WriteIndented = true }));
-        File.Move(path + ".tmp", path, true);
+        File.Write(JsonSerializer.Serialize(_all, new JsonSerializerOptions { WriteIndented = true }));
     }
 }

@@ -2,9 +2,12 @@ using Il2CppFishNet;
 using Il2CppScheduleOne;
 using Il2CppScheduleOne.DevUtilities;
 using Il2CppScheduleOne.Economy;
+using Il2CppScheduleOne.GameTime;
 using Il2CppScheduleOne.NPCs;
 using Il2CppScheduleOne.Persistence;
 using Il2CppScheduleOne.Product;
+using MelonLoader.Utils;
+using Shared;
 using UnityEngine.Events;
 
 namespace StreetLedger;
@@ -15,8 +18,6 @@ namespace StreetLedger;
 /// </summary>
 internal static class Book
 {
-    private const string FileName = "StreetLedger.json";
-
     private static readonly List<Sale> _sales = new();
     private static readonly HashSet<int> _known = new();
     private static UnityAction? _onSaved;
@@ -70,7 +71,7 @@ internal static class Book
 
     // ---- file ----
 
-    private static string FilePath => Path.Combine(Singleton<LoadManager>.Instance.LoadedGameFolderPath, FileName);
+    private static SaveFile File => new(Singleton<LoadManager>.Instance.LoadedGameFolderPath, "StreetLedger.json", Path.Combine(MelonEnvironment.UserDataDirectory, "StreetLedger"));
 
     private static void Load()
     {
@@ -81,8 +82,12 @@ internal static class Book
         var saves = Singleton<SaveManager>.Instance;
         saves.onSaveComplete.RemoveListener(_onSaved);
         saves.onSaveComplete.AddListener(_onSaved);
-        if (!File.Exists(FilePath)) return;
-        foreach (var s in SalesFile.Read(File.ReadAllText(FilePath))) if (_known.Add(s.Id)) _sales.Add(s);
+        var saved = File.Read(SalesFile.Read, out string? problem);
+        if (problem != null) Mod.Log.Warning(problem);
+        if (saved == null) return;
+        // An older save put back by hand: what came after it never happened.
+        int today = NetworkSingleton<TimeManager>.Instance.ElapsedDays;
+        foreach (var s in saved) if (s.Day <= today && _known.Add(s.Id)) _sales.Add(s);
         Revision++;
         Mod.Log.Msg($"{_sales.Count} sales loaded.");
     }
@@ -91,7 +96,6 @@ internal static class Book
     {
         if (!_loaded || !Mod.IsInGame || !InstanceFinder.IsServer) return;
         Tick();
-        File.WriteAllText(FilePath + ".tmp", SalesFile.Write(_sales));
-        File.Move(FilePath + ".tmp", FilePath, true);
+        File.Write(SalesFile.Write(_sales));
     }
 }

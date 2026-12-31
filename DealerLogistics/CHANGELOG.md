@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.4.1
+
+- Enlever le mod ne fait plus rien perdre : ce que portent les cases 6 à 10 des dealers est enregistré dans la réserve que le jeu leur donne déjà. Sans le mod, ils y reprennent leurs affaires tout seuls. `InventorySlots` s'arrête donc à 15, ce que la réserve peut contenir.
+- Les réglages ont une deuxième copie dans `UserData/DealerLogistics`. Si le fichier de la partie est abîmé ou manque (coupure de courant, plantage), la copie prend le relais et le fichier abîmé est gardé de côté.
+
 ## 1.4.0
 
 - Coffre : plus de limite de 1 000 $ à la main. Un clic gauche prend toute la pile, la molette règle le montant, et Maj + clic envoie tout de l'autre côté.

@@ -8,5 +8,6 @@
   <ItemGroup>
     <Compile Include="..\src\Rules.cs" />
     <Compile Include="..\src\Access.cs" />
+    <Compile Include="..\src\Reserve.cs" />
   </ItemGroup>
 </Project>

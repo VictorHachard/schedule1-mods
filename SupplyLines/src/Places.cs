@@ -4,6 +4,8 @@ using Il2CppScheduleOne.ItemFramework;
 using Il2CppScheduleOne.Management;
 using Il2CppScheduleOne.Persistence;
 using Il2CppScheduleOne.Persistence.Datas;
+using MelonLoader.Utils;
+using Shared;
 using UnityEngine;
 using UnityEngine.Events;
 using Prop = Il2CppScheduleOne.Property.Property;
@@ -48,7 +50,6 @@ internal sealed class Place
 /// <summary>The routes of every property. Saved next to the game's files, so they follow the save.</summary>
 internal static class Places
 {
-    private const string FileName = "SupplyLines.json";
     // A few routes per frame: fifty of them are looked at within a fifth of a second, and never all at once.
     private const int PerFrame = 5;
 
@@ -126,23 +127,21 @@ internal static class Places
         var saves = Singleton<SaveManager>.Instance;
         saves.onSaveComplete.RemoveListener(_onSaved);
         saves.onSaveComplete.AddListener(_onSaved);
-        string path = FilePath;
-        if (File.Exists(path)) _others = RouteFile.Read(File.ReadAllText(path));
+        _others = File.Read(RouteFile.Read, out string? problem) ?? new();
+        if (problem != null) Mod.Log.Warning(problem);
         int count = _others.Values.Sum(r => r.Count);
         foreach (var p in Prop.OwnedProperties) if (p != null) For(p);
         if (count > 0) Mod.Log.Msg($"{count} routes loaded.");
     }
 
-    private static string FilePath => Path.Combine(Singleton<LoadManager>.Instance.LoadedGameFolderPath, FileName);
+    private static SaveFile File => new(Singleton<LoadManager>.Instance.LoadedGameFolderPath, "SupplyLines.json", Path.Combine(MelonEnvironment.UserDataDirectory, "SupplyLines"));
 
     private static void Save()
     {
         if (!_loaded || !Mod.IsHostInGame) return;
         var doc = new Dictionary<string, List<SavedRoute>>(_others);
         foreach (var (code, place) in _all) doc[code] = place.Routes.Select(r => ToSaved(r.Game)).ToList();
-        string path = FilePath;
-        File.WriteAllText(path + ".tmp", RouteFile.Write(doc));
-        File.Move(path + ".tmp", path, true);
+        File.Write(RouteFile.Write(doc));
     }
 
     public static SavedRoute ToSaved(AdvancedTransitRoute route)

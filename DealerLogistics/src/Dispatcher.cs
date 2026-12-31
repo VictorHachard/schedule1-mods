@@ -1,3 +1,4 @@
+using Il2CppFishNet;
 using Il2CppScheduleOne.DevUtilities;
 using Il2CppScheduleOne.Economy;
 using Il2CppScheduleOne.GameTime;
@@ -55,6 +56,8 @@ internal static class Dispatcher
         r = new Record { Dealer = dealer };
         Records[dealer.ID] = r;
         Conversation.AddChoice(dealer);
+        // Back from the reserve, where the extra pockets are saved.
+        if (InstanceFinder.IsServer) dealer.TryMoveOverflowItems();
         return r;
     }
 

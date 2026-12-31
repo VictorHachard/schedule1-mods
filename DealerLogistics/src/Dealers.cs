@@ -4,6 +4,7 @@ using Il2CppScheduleOne.Economy;
 using Il2CppScheduleOne.ItemFramework;
 using Il2CppScheduleOne.Map;
 using Il2CppScheduleOne.NPCs;
+using Il2CppScheduleOne.Persistence.Datas;
 using Il2CppScheduleOne.UI.Phone.Messages;
 using UnityEngine;
 
@@ -17,13 +18,34 @@ internal static class Pockets
     {
         var inventory = __instance.TryCast<Dealer>() == null ? null : __instance.Inventory;
         if (inventory == null) return;
-        // The menu that shows them holds twenty.
-        int wanted = Math.Min(Mod.InventorySlots.Value, 20);
+        // As many as a save made with the mod can carry without it.
+        int wanted = Math.Min(Mod.InventorySlots.Value, Reserve.GamePockets + Dealer.OVERFLOW_SLOT_COUNT);
         while (inventory.ItemSlots.Count < wanted)
         {
             int before = inventory.ItemSlots.Count;
             new ItemSlot().SetSlotOwner(inventory.Cast<IItemSlotOwner>());
             if (inventory.ItemSlots.Count == before) throw new InvalidOperationException("slot not added");
+        }
+    });
+}
+
+/// <summary>Saved so that nothing is lost if the mod is taken out. The save is only changed when both texts are ready.</summary>
+[HarmonyPatch(typeof(NPC), nameof(NPC.GetSaveData))]
+internal static class PocketsSaved
+{
+    private const string Pockets = "Inventory";
+
+    private static void Postfix(NPC __instance, DynamicSaveData __result) => Mod.Guard("pockets saved", () =>
+    {
+        if (__result == null || __instance.TryCast<Dealer>() == null || !__result.TryGetData(Pockets, out string pockets)) return;
+        if (Reserve.Fill(__result.BaseData, pockets) is not { } texts) return;
+        foreach (var data in __result.AdditionalDatas)
+        {
+            if (data.Name != Pockets) continue;
+            data.Contents = texts.Pockets;
+            __result.BaseData = texts.Dealer;
+            if (texts.Left > 0) Mod.Log.Warning($"{__instance.FirstName} carries {texts.Left} items that only this mod can load.");
+            return;
         }
     });
 }

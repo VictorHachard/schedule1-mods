@@ -10,7 +10,7 @@ namespace StreetLedger;
 
 public sealed class Mod : MelonMod
 {
-    public const string Version = "1.0.0";
+    public const string Version = "1.0.1";
     private const float LookSeconds = 1f;
 
     internal static MelonLogger.Instance Log = null!;
