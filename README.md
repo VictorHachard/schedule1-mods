@@ -7,15 +7,19 @@ Mods pour **Schedule I**, écrits de zéro et intégrés aux écrans du jeu. Int
 | [**Dealer Logistics**](DealerLogistics) | Les dealers prennent leur produit sur tes étagères et déposent leur argent au coffre, sans limite de montant. Plus d'inventaire, plus de clients, et un quartier entier par dealer. |
 | [**Auto Deliveries**](AutoDeliveries) | Les livraisons se commandent toutes seules quand le stock d'une propriété baisse. |
 | [**Supply Lines**](SupplyLines) | Jusqu'à 50 routes par propriété, suivies par tous ses manutentionnaires. |
+| [**Loose Ends**](LooseEnds) | Les stations d'emballage ne restent plus bloquées : pots d'abord, sachets pour finir. |
+| [**High Tide**](HighTide) | Une vraie mer autour de la ville : vagues et écume, sans perte de fluidité. |
 | [**Street Ledger**](StreetLedger) | Une appli Stats sur le téléphone : gains par jour, meilleurs produits, dealers, clients et quartiers. |
 
 ![Dealer Logistics](DealerLogistics/docs/clipboard.png)
+
+![High Tide](HighTide/docs/apres.png)
 
 ![Auto Deliveries](AutoDeliveries/docs/garder-en-stock.png)
 
 ![Supply Lines](SupplyLines/docs/routes.png) ![Street Ledger](StreetLedger/docs/stats.png)
 
-Chaque mod est indépendant : tu peux n'en installer qu'un. Ils ont été testés ensemble, en solo, sur la version **0.4.9f5** du jeu (branche Steam par défaut, IL2CPP) avec **MelonLoader 0.7.5**. Le multijoueur n'a pas été testé.
+Chaque mod est indépendant : tu peux n'en installer qu'un. Ils ont été testés ensemble sur la version **0.4.9f5** du jeu (branche Steam par défaut, IL2CPP) avec **MelonLoader 0.7.5**. Le multijoueur a été testé à deux joueurs sur le même PC, pas encore par Steam. Chaque joueur doit avoir les mêmes mods.
 
 ## Installer
 
@@ -26,6 +30,8 @@ Chaque mod est indépendant : tu peux n'en installer qu'un. Ils ont été testé
 dotnet build DealerLogistics -c Release -o out -p:GameDir="C:\chemin\vers\Schedule I"
 dotnet build AutoDeliveries -c Release -o out -p:GameDir="C:\chemin\vers\Schedule I"
 dotnet build SupplyLines -c Release -o out -p:GameDir="C:\chemin\vers\Schedule I"
+dotnet build LooseEnds -c Release -o out -p:GameDir="C:\chemin\vers\Schedule I"
+dotnet build HighTide -c Release -o out -p:GameDir="C:\chemin\vers\Schedule I"
 dotnet build StreetLedger -c Release -o out -p:GameDir="C:\chemin\vers\Schedule I"
 ```
 

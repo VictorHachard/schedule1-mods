@@ -9,25 +9,27 @@ Mods MelonLoader pour **Schedule I** (Steam 3164500, IL2CPP, Unity 2022.3). Dép
 | `DealerLogistics` | Les dealers se servent sur les étagères et déposent l'argent au coffre. Dix cases d'inventaire, autant de clients que d'habitants du quartier, option « tout le quartier ». | `DealerLogistics.json` |
 | `AutoDeliveries` | Commande tout seul ce qui manque dans une propriété. | `AutoDeliveries.json` |
 | `SupplyLines` | Les routes des manutentionnaires appartiennent à la propriété : 10, 25 ou 50 selon sa taille. | `SupplyLines.json` |
+| `LooseEnds` | Stations d'emballage : complète le dernier pot, ou passe aux sachets quand il n'y a plus de produit. | aucun |
+| `HighTide` | Allume l'océan caché du jeu, découpe la mer dans les égouts, interrupteur dans les paramètres graphiques. Local, rien d'enregistré dans la partie. | aucun |
 | `StreetLedger` | Appli « Stats » du téléphone : gains, moyennes, meilleurs produits, dealers, clients et quartiers. | `StreetLedger.json` |
 
 `AutoDeliveries` lit les routes de `SupplyLines` par `SupplyLines.Api`, sans en dépendre.
 
-**Prévu ensuite** : emballage intelligent (pots d'abord, sachets pour finir quand il reste moins de 5 unités et que la propriété n'en a plus), eau du jeu améliorée, test en multijoueur.
+`Shared/SaveFile.cs` est compilé dans chaque mod qui enregistre des réglages. Il garde une deuxième copie dans `UserData/<Mod>`, reconnue par la date de création de la partie, et la reprend si le fichier est abîmé ou manque.
 
 ## Règles
 
 - Noms des mods **en anglais**. Interface en français et en anglais (`Text.cs`), selon la langue du jeu. README et changelog en français, code et commentaires en anglais.
 - **Aucune mention d'IA** dans les commits, les PR ou les fichiers.
 - Tout s'intègre aux écrans du jeu : pas de fenêtre par-dessus, on reprend ses polices, ses cadres et ses boutons.
-- Doit fonctionner en **multijoueur** : seul l'hôte décide (`InstanceFinder.IsServer`), et on passe par les fonctions réseau du jeu. Pas encore testé à plusieurs, et le README doit le dire tant que c'est vrai.
+- Doit fonctionner en **multijoueur** : seul l'hôte décide (`InstanceFinder.IsServer`), et on passe par les fonctions réseau du jeu. Testé à deux joueurs sur le même PC, pas encore par Steam : le README doit le dire tant que c'est vrai.
 - Pas de lag : un petit bout de travail par image, jamais tout d'un coup. Le coût se mesure en jeu.
 - Une erreur ne doit jamais atteindre le jeu : tout passe par `Mod.Guard`.
 - Les décisions sont dans un fichier sans aucun type du jeu (`Rules.cs`, `Planner.cs`, `Sales.cs`…), testé dans `tests/`.
 
 ## Pièges du jeu
 
-- À chaque sauvegarde, le jeu **efface les fichiers qu'il ne connaît pas**. Les nôtres sont réécrits sur `SaveManager.onSaveComplete`. Sauvegarder sans le mod perd donc ses réglages.
+- À chaque sauvegarde, le jeu **efface les fichiers qu'il ne connaît pas**. Les nôtres sont réécrits sur `SaveManager.onSaveComplete`. Sauvegarder sans le mod les efface : la copie de `Shared/SaveFile.cs` sert à ça.
 - Les mods se chargent dans un ordre variable. Une donnée lue dans un fichier doit être chargée **avant la première réponse** (`EnsureLoaded` dans la lecture), sinon elle paraît vide et la sauvegarde suivante l'efface.
 - Les cases d'un PNJ sont créées dans `NPC.ApplyNPCData`, avant la lecture de la sauvegarde. `NPCInventory.Awake` est trop tôt.
 - `TransitEntitySelector` a besoin du clipboard en main : un essai doit l'équiper d'abord.
@@ -38,6 +40,12 @@ Mods MelonLoader pour **Schedule I** (Steam 3164500, IL2CPP, Unity 2022.3). Dép
 - Un manutentionnaire sans poste ni route à lui s'arrête avant `GetTransitRouteReady` : `SupplyLines` le lance après `UpdateBehaviour`.
 - Le jeu ne garde que les 500 dernières ventes, sans dire quel dealer. `CompletedBy` : 0 joueur, 1 dealer, 2 cartel (ce n'est pas un gain).
 - Les dealers touchent les mêmes primes que le joueur : pluie et couvre-feu 20 %, livraison rapide 10 %, qualité, quantité en trop.
+- Un manutentionnaire ne prend que dans `OutputSlots`. Pour vider la case des emballages, `LooseEnds` la prête à cette liste le temps d'un trajet.
+- Le jeu oublie la destination choisie dans une boutique de livraison à chaque lancement.
+- Le cartel peut voler un dealer (`Dealer.TryRobDealer`) : une partie ou la totalité de son argent et de son produit.
+- Sans le mod, le jeu ne lit que 5 cases par dealer. Les autres sont enregistrées dans sa réserve (`Dealer.OverflowItems`, 10 cases) : d'où la limite de 15.
+- Une `TransitRoute` reste abonnée à l'horloge du jeu jusqu'à `Destroy()` : l'appeler quand on ne s'en sert plus.
+- Le deuxième océan est `Map/StylizedWater2_Ocean/Ocean`. La mer (y = -6,5) passe au-dessus de certains tunnels : `OceanCutoutVolume` la découpe. À revérifier si la carte change.
 - La station d'emballage refuse de démarrer s'il reste moins de produit que l'emballage n'en contient (5 pour un pot).
 
 ## Compiler et tester
@@ -51,6 +59,8 @@ dotnet run --project <Mod>/tests
 
 - **Essayer en jeu sur une copie de la sauvegarde, jamais sur la vraie.** Copier la vraie avant d'installer une version.
 - Ne pas toucher au dossier `Mods` pendant que le jeu tourne.
+- Pour essayer sans toucher au jeu installé : lancer l'exe avec `--melonloader.basedir <dossier>`, qui a alors ses propres `Mods`, `UserData` et journaux.
+- À deux joueurs sur un PC : deux dossiers de ce type. L'hôte ouvre le transport Tugboat, l'autre rejoint `localhost`. Compter 8 Go de RAM libres.
 - Vérifier aussi un aller-retour : sauvegarder, quitter, recharger.
 
 ## Publier une version
@@ -66,7 +76,7 @@ Quand on le demande, répondre à deux questions : **est-ce que les mods marchen
 
 1. **Version** : comparer le `buildid` de `steamapps/appmanifest_3164500.acf` avec `Build` dans `tools/CheckUpdate/baseline.json`. Identique : le jeu n'a pas bougé, le dire et s'arrêter là, sauf si une mise à jour attend sur Steam.
 2. **Assemblies** : après une mise à jour, le jeu doit avoir été lancé une fois avec MelonLoader pour les régénérer.
-3. **Compiler les quatre mods** contre le nouveau jeu. Une erreur de compilation montre ce qui a été supprimé ou renommé. Lancer les tests unitaires.
+3. **Compiler tous les mods** contre le nouveau jeu. Une erreur de compilation montre ce qui a été supprimé ou renommé. Lancer les tests unitaires.
 4. **Comparer les fonctions utilisées** (environ une minute, 2 Go de RAM, jeu fermé) :
 
    ```
