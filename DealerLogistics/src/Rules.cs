@@ -76,6 +76,18 @@ public static class Rules
     public static int NextAmount(int amount, bool up) =>
         up ? Amounts.FirstOrDefault(x => x > amount, Amounts[^1]) : Amounts.LastOrDefault(x => x < amount, Amounts[0]);
 
+    /// <summary>
+    /// The next amount with the wheel, from $1,000 up: round numbers, in steps that grow with it.
+    /// </summary>
+    public static float NextCash(float now, float held, bool up)
+    {
+        // Going down from a round number, the step is the one below it.
+        float at = up ? now : now - 1f;
+        float step = at < 5_000f ? 500f : at < 20_000f ? 1_000f : at < 100_000f ? 5_000f : at < 1_000_000f ? 50_000f : 500_000f;
+        float next = up ? (MathF.Floor(now / step) + 1f) * step : (MathF.Ceiling(now / step) - 1f) * step;
+        return Math.Min(Math.Max(next, 1_000f), held);
+    }
+
     /// <summary>Seconds allowed for a walk before the dealer is placed at the destination.</summary>
     public static float WalkBudget(float metres) => Math.Clamp(30f + metres * 1.6f, 40f, 300f);
 }

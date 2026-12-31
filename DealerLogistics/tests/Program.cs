@@ -83,5 +83,13 @@ string both = Access.Write(new Dictionary<string, Access> { ["safe"] = safe }, n
 Check("file keeps districts", Access.ReadDistricts(both).SetEquals(new[] { "brad", "molly" }) && Access.Read(both)["safe"].MinCash == 2000);
 Check("file without districts", Access.ReadDistricts("{\"Version\":1,\"Storages\":{}}").Count == 0);
 
+Check("wheel up from the game's limit", Rules.NextCash(1000, 50000, true) == 1500 && Rules.NextCash(4500, 50000, true) == 5000 && Rules.NextCash(5000, 50000, true) == 6000);
+Check("wheel up stops at what is held", Rules.NextCash(20000, 22300, true) == 22300 && Rules.NextCash(22300, 22300, true) == 22300);
+Check("wheel down to round numbers", Rules.NextCash(22300, 22300, false) == 20000 && Rules.NextCash(20000, 22300, false) == 19000 && Rules.NextCash(1250, 1250, false) == 1000);
+Check("wheel down stops at the game's limit", Rules.NextCash(1500, 9000, false) == 1000 && Rules.NextCash(1001, 9000, false) == 1000);
+bool level = true;
+for (float x = 1000; x < 3_000_000; x = Rules.NextCash(x, 9e6f, true)) level &= Rules.NextCash(Rules.NextCash(x, 9e6f, true), 9e6f, false) == x;
+Check("wheel down undoes wheel up", level);
+
 Console.WriteLine($"{run - failed}/{run} passed");
 return failed == 0 ? 0 : 1;

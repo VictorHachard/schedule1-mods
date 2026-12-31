@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.1
+
+- La page des routes s'ouvre enfin : calepin en main, touche Interagir (E) sans rien viser. Le jeu n'ouvrait le calepin que sur un objet ou un employé, et la page était donc inaccessible.
+- L'aide « Routes de la propriété » s'affiche au centre de l'écran quand c'est possible.
+
 ## 1.0.0
 
 - Des routes par propriété, suivies par tous ses manutentionnaires : 10, 25 ou 50 selon sa taille.

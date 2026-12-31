@@ -1,3 +1,4 @@
+using System.Text;
 using System.Text.RegularExpressions;
 using HarmonyLib;
 using Il2CppFishNet;
@@ -26,12 +27,14 @@ internal static class DealerApp
     private static TextMeshProUGUI? _label, _title, _district;
     private static GameObject? _button;
     private static float _next;
+    private static string _drawn = "";
 
     // The app fills as many rows as it has.
     private static void Prefix(DealerManagementApp __instance, Dealer dealer) => Mod.Guard("dealer rows", () => { if (dealer != null) AddRows(__instance, Districts.Limit(dealer)); });
 
     private static void Postfix(DealerManagementApp __instance) => Mod.Guard("dealer app", () =>
     {
+        _drawn = Content(__instance.SelectedDealer);
         Refresh(__instance);
         Fit(__instance);
     });
@@ -39,9 +42,24 @@ internal static class DealerApp
     public static void Tick()
     {
         if (Time.time < _next || _label == null) return;
-        _next = Time.time + 0.5f;
+        _next = Time.time + 0.25f;
         var app = PlayerSingleton<DealerManagementApp>.Instance;
-        if (app != null && app._isOpen) Refresh(app);
+        if (app == null || !app._isOpen || app.SelectedDealer == null) return;
+        // The game only draws the page when it opens: a customer added a moment later, a sale or a
+        // deposit would not show. Left alone while the player is choosing in a list.
+        if (Content(app.SelectedDealer) != _drawn && !app._dropdown.IsExpanded && !app.CustomerSelector.gameObject.activeInHierarchy)
+            app.SetDisplayedDealer(app.SelectedDealer);
+        else Refresh(app);
+    }
+
+    /// <summary>What the page shows of a dealer, to know when it has changed.</summary>
+    private static string Content(Dealer? dealer)
+    {
+        if (dealer == null) return "";
+        var text = new StringBuilder(dealer.ID).Append('|').Append((int)dealer.Cash);
+        foreach (var c in dealer.AssignedCustomers) if (c != null && c.NPC != null) text.Append('|').Append(c.NPC.ID);
+        foreach (var s in dealer.GetAllSlots()) if (s.ItemInstance != null) text.Append('|').Append(s.ItemInstance.ID).Append(s.Quantity);
+        return text.ToString();
     }
 
     private static void Refresh(DealerManagementApp app)
@@ -51,12 +69,15 @@ internal static class DealerApp
         if (_label == null) _label = Build(app);
         if (_button == null) BuildDistrict(app);
         Show(_label, Dispatcher.StatusOf(dealer));
-        Show(_title!, Regex.Replace(_title!.text, @"/\d+\)", $"/{Districts.Limit(dealer)})"));
+        Retitle(dealer);
         // The list of choices belongs to the host, like the trips.
         _button!.SetActive(InstanceFinder.IsServer);
         Show(_district!, Text.District(Assignments.Districts.Contains(dealer.ID)));
         app.AssignCustomerButton.gameObject.SetActive(dealer.AssignedCustomers.Count < Districts.Limit(dealer));
     }
+
+    private static void Retitle(Dealer dealer) =>
+        Show(_title!, Regex.Replace(_title!.text, @"/\d+\)", $"/{Districts.Limit(dealer)})"));
 
     private static void Show(TextMeshProUGUI label, string text)
     {
@@ -103,6 +124,13 @@ internal static class DealerApp
     private static void BuildDistrict(DealerManagementApp app)
     {
         _title = app._assignedCustomers.GetComponent<TextMeshProUGUI>();
+        // The game writes its own limit of ten again whenever the text is translated, a moment after
+        // the page opens. Corrected in the same frame, before it can be seen.
+        app._assignedCustomers.OnUpdateString.AddListener((UnityAction<string>)(_ => Mod.Guard("customer title", () =>
+        {
+            var d = PlayerSingleton<DealerManagementApp>.Instance.SelectedDealer;
+            if (d != null) Retitle(d);
+        })));
         _title.alignment = TextAlignmentOptions.MidlineLeft;
         _title.margin = new Vector4(6f, 0f, 262f, 0f);
         _title.enableAutoSizing = true;

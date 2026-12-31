@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.4.0
+
+- Coffre : plus de limite de 1 000 $ à la main. Un clic gauche prend toute la pile, la molette règle le montant, et Maj + clic envoie tout de l'autre côté.
+- Coffre : glisser de l'argent sur une pile de plus de 1 000 $ en sortait au lieu d'en ajouter.
+- Coffre : le montant sous le curseur et celui qui reste dans la case suivent ce que l'on déplace.
+- Appli Dealers : le nombre de clients n'affiche plus « /10 » un court instant à l'ouverture.
+- Appli Dealers : la page se met à jour toute seule quand les clients, l'argent ou l'inventaire changent, sans avoir à en sortir.
+- « Tout le quartier » attribue les clients en une ou deux secondes au lieu de deux secondes chacun.
+- Le journal note les trajets coupés par un deal.
+
 ## 1.3.0
 
 - Dix cases d'inventaire par dealer au lieu de cinq.

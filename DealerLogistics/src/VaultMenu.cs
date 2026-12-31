@@ -26,10 +26,23 @@ internal static class VaultMenu
     private static GameObject? _take, _store;
     private static StorageEntity? _open;
 
+    public static bool IsOpen =>
+        _open != null && Singleton<StorageMenu>.InstanceExists && Singleton<StorageMenu>.Instance.IsOpen;
+
+    /// <summary>True for a slot of the vault on screen.</summary>
+    public static bool Holds(ItemSlot slot)
+    {
+        if (_open == null) return false;
+        foreach (var s in _open.ItemSlots) if (s.Pointer == slot.Pointer) return true;
+        return false;
+    }
+
+    public static bool Add(float amount) => _open != null && Storages.AddCash(_open.ItemSlots, amount);
+
     /// <summary>Keeps the total right when cash is dragged by hand.</summary>
     public static void Tick()
     {
-        if (_open != null && Singleton<StorageMenu>.InstanceExists && Singleton<StorageMenu>.Instance.IsOpen) ShowTotal();
+        if (IsOpen) ShowTotal();
     }
 
     public static void Show(bool visible)

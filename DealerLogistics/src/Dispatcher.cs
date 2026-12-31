@@ -107,6 +107,7 @@ internal static class Dispatcher
         r.Trip = null;
         r.NotBefore = Time.time + RetrySeconds;
         // An order cut short by a deal is taken up again afterwards.
+        if (trip.Interrupted) Mod.Log.Msg($"{r.Dealer.FirstName}: trip cut short with ${r.Dealer.Cash:N0} on them, goes again when free.");
         if (trip.Interrupted && trip.Vault != null) r.WantsDeposit = true;
         if (trip.Interrupted && trip.Stock != null) r.WantsRestock = true;
     }

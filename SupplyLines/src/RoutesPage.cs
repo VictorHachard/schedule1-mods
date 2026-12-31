@@ -42,15 +42,14 @@ internal static class RoutesPage
 
     private static void Show(ManagementInterface page)
     {
-        var property = Player.Local == null ? null : Player.Local.CurrentProperty;
-        bool ours = page.Configurables.Count == 0 && InstanceFinder.IsServer && Mod.IsHostInGame && property != null && property.IsOwned && property.EmployeeCapacity > 0;
-        if (!ours)
+        var property = page.Configurables.Count == 0 ? OpenPage.Here() : null;
+        if (property == null)
         {
             if (_root != null) _root.SetActive(false);
             return;
         }
         if (_root == null) Build(page);
-        var place = Places.For(property!);
+        var place = Places.For(property);
         if (place != _place) { _place = place; _page = 0; }
         page.NothingSelectedLabel.gameObject.SetActive(false);
         _copy.text = Text.Copy;

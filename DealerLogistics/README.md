@@ -19,7 +19,7 @@ Testé en solo sur la version **0.4.9f5** (branche Steam par défaut, IL2CPP) av
 
 ## Ce que ça change
 
-**Le coffre** n'a plus de limite de 1 000 $ par case : tout tient dans une seule pile, et deux boutons déplacent n'importe quelle somme d'un coup.
+**Le coffre** n'a plus de limite de 1 000 $ par case : tout tient dans une seule pile, et deux boutons déplacent n'importe quelle somme d'un coup. À la main aussi, sans limite : clic gauche pour toute la pile, clic droit pour 100 $, molette pour régler le montant, Maj + clic pour tout envoyer.
 
 ![Coffre](docs/coffre.png)
 

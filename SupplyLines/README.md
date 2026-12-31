@@ -8,7 +8,7 @@ Mod pour **Schedule I** : les routes appartiennent à la **propriété**, plus �
 
 ## Mise en place
 
-1. Dans une de tes propriétés, prends le clipboard et ouvre-le **sans rien sélectionner**.
+1. Dans une de tes propriétés, prends le clipboard en main et appuie sur **E sans rien viser**, quand « Routes de la propriété » s'affiche.
 2. **Copier celles des manutentionnaires** reprend d'un coup les routes que tu avais déjà données.
 3. **Nouvelle route** en ajoute une : la source et l'arrivée se choisissent comme d'habitude, en visant le meuble.
 

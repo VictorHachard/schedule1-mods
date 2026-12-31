@@ -31,12 +31,19 @@ internal static class Pockets
 /// <summary>Dealers in charge of their whole district: every customer unlocked there goes to them.</summary>
 internal static class Districts
 {
-    private const float Every = 2f;
+    private const float Every = 0.25f, AnswerSeconds = 5f;
     private const int GameLimit = 10;
     private static readonly Dictionary<EMapRegion, int> People = new();
+    // Asked for, and not yet seen on the dealer: the answer takes a few frames.
+    private static readonly Dictionary<string, float> Asked = new();
     private static float _next;
 
-    public static void Reset() => People.Clear();
+    public static void Reset()
+    {
+        People.Clear();
+        Asked.Clear();
+        _next = 0f;
+    }
 
     /// <summary>A dealer can serve as many customers as live in their district, and never fewer than in the game.</summary>
     public static int Limit(Dealer d)
@@ -63,6 +70,8 @@ internal static class Districts
             foreach (var c in Customer.UnlockedCustomers)
             {
                 if (c == null || c.NPC == null || c.AssignedDealer != null || c.NPC.Region != d.Region) continue;
+                if (Asked.TryGetValue(c.NPC.ID, out float until) && Time.time < until) return;
+                Asked[c.NPC.ID] = Time.time + AnswerSeconds;
                 d.AddCustomer_Server(c.NPC.ID);
                 Mod.Log.Msg($"{d.FirstName}: now serves {c.NPC.FirstName}.");
                 return;

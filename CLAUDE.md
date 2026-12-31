@@ -31,6 +31,7 @@ Mods MelonLoader pour **Schedule I** (Steam 3164500, IL2CPP, Unity 2022.3). Dép
 - Les mods se chargent dans un ordre variable. Une donnée lue dans un fichier doit être chargée **avant la première réponse** (`EnsureLoaded` dans la lecture), sinon elle paraît vide et la sauvegarde suivante l'efface.
 - Les cases d'un PNJ sont créées dans `NPC.ApplyNPCData`, avant la lecture de la sauvegarde. `NPCInventory.Awake` est trop tôt.
 - `TransitEntitySelector` a besoin du clipboard en main : un essai doit l'équiper d'abord.
+- Le jeu n'ouvre le clipboard que sur un objet visé ou sélectionné. **Un essai doit appuyer sur la vraie touche** (`GameInput.GetButtonDown`), pas appeler `Open` : sinon il réussit alors que le joueur ne peut pas y arriver.
 - Un champ réseau (argent d'un dealer, banque) ne change que quelques images après l'appel.
 - L'argent est en `float` : au-delà de 8 millions par pile, il faut répartir.
 - `Dealer.MAX_CUSTOMERS` n'est vérifié que par l'interface : le serveur accepte plus de 10 clients.
