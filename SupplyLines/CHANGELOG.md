@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.3
+
+- La page des routes revient après avoir choisi une source ou une arrivée hors de la propriété, comme un quai de livraison. Elle disparaissait dès que tu étais dehors.
+
 ## 1.0.2
 
 - Les routes ont une deuxième copie dans `UserData/SupplyLines`. Si le fichier de la partie est abîmé ou manque (coupure de courant, plantage), la copie prend le relais et le fichier abîmé est gardé de côté.

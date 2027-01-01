@@ -9,6 +9,7 @@ using Il2CppTMPro;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.UI;
+using Prop = Il2CppScheduleOne.Property.Property;
 
 namespace SupplyLines;
 
@@ -24,6 +25,8 @@ internal static class RoutesPage
 
     private static GameObject? _root;
     private static Place? _place;
+    // Whose route is being picked. A loading dock is outside: the page has to come back all the same.
+    private static Prop? _picking;
     private static readonly List<(RouteEntryUI Row, TextMeshProUGUI State)> _rows = new();
     private static TextMeshProUGUI _title = null!, _hint = null!, _number = null!, _copy = null!;
     private static GameObject _add = null!, _previous = null!, _following = null!;
@@ -36,13 +39,21 @@ internal static class RoutesPage
     {
         _root = null;
         _place = null;
+        _picking = null;
         _rows.Clear();
         _page = 0;
     }
 
+    /// <summary>The game closes the clipboard to pick a source or a destination, then opens it again wherever the player is.</summary>
+    public static void Picking() => _picking = _root != null && _root.activeInHierarchy ? _place?.Property : null;
+
+    /// <summary>The player opens the page: it is about the place they stand in.</summary>
+    public static void Opening() => _picking = null;
+
     private static void Show(ManagementInterface page)
     {
-        var property = page.Configurables.Count == 0 ? OpenPage.Here() : null;
+        if (page.Configurables.Count > 0) _picking = null;
+        var property = page.Configurables.Count > 0 ? null : _picking ?? OpenPage.Here();
         if (property == null)
         {
             if (_root != null) _root.SetActive(false);
@@ -191,4 +202,10 @@ internal static class RoutesPage
         label.fontSizeMax = size;
         return label;
     }
+}
+
+[HarmonyPatch(typeof(TransitEntitySelector), nameof(TransitEntitySelector.Open))]
+internal static class PickStart
+{
+    private static void Prefix() => Mod.Guard("pick", RoutesPage.Picking);
 }

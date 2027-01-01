@@ -49,6 +49,7 @@ internal static class OpenKey
         {
             var board = Singleton<ManagementClipboard>.Instance;
             if (board.IsOpen || OpenPage.Here() == null || !OpenPage.Free(Singleton<ManagementWorldspaceCanvas>.Instance)) return;
+            RoutesPage.Opening();
             board.Open(new Il2CppSystem.Collections.Generic.List<IConfigurable>(), __instance);
         });
     }
