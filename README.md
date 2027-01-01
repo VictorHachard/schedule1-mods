@@ -8,6 +8,7 @@ Mods pour **Schedule I**, écrits de zéro et intégrés aux écrans du jeu. Int
 | [**Auto Deliveries**](AutoDeliveries) | Les livraisons se commandent toutes seules quand le stock d'une propriété baisse. |
 | [**Supply Lines**](SupplyLines) | Jusqu'à 50 routes par propriété, suivies par tous ses manutentionnaires. |
 | [**Loose Ends**](LooseEnds) | Les stations d'emballage ne restent plus bloquées : pots d'abord, sachets pour finir. |
+| [**Extra Shift**](ExtraShift) | Un chimiste s'occupe de 6 stations au lieu de 4. |
 | [**High Tide**](HighTide) | Une vraie mer autour de la ville : vagues et écume, sans perte de fluidité. |
 | [**Street Ledger**](StreetLedger) | Une appli Stats sur le téléphone : gains par jour, meilleurs produits, dealers, clients et quartiers. |
 
@@ -31,6 +32,7 @@ dotnet build DealerLogistics -c Release -o out -p:GameDir="C:\chemin\vers\Schedu
 dotnet build AutoDeliveries -c Release -o out -p:GameDir="C:\chemin\vers\Schedule I"
 dotnet build SupplyLines -c Release -o out -p:GameDir="C:\chemin\vers\Schedule I"
 dotnet build LooseEnds -c Release -o out -p:GameDir="C:\chemin\vers\Schedule I"
+dotnet build ExtraShift -c Release -o out -p:GameDir="C:\chemin\vers\Schedule I"
 dotnet build HighTide -c Release -o out -p:GameDir="C:\chemin\vers\Schedule I"
 dotnet build StreetLedger -c Release -o out -p:GameDir="C:\chemin\vers\Schedule I"
 ```

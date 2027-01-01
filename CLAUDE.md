@@ -10,6 +10,7 @@ Mods MelonLoader pour **Schedule I** (Steam 3164500, IL2CPP, Unity 2022.3). Dép
 | `AutoDeliveries` | Commande tout seul ce qui manque dans une propriété. | `AutoDeliveries.json` |
 | `SupplyLines` | Les routes des manutentionnaires appartiennent à la propriété : 10, 25 ou 50 selon sa taille. | `SupplyLines.json` |
 | `LooseEnds` | Stations d'emballage : complète le dernier pot, ou passe aux sachets quand il n'y a plus de produit. | aucun |
+| `ExtraShift` | Six stations par chimiste au lieu de 4 (réglable de 4 à 8). | aucun |
 | `HighTide` | Allume l'océan caché du jeu, découpe la mer dans les égouts, interrupteur dans les paramètres graphiques. Local, rien d'enregistré dans la partie. | aucun |
 | `StreetLedger` | Appli « Stats » du téléphone : gains, moyennes, meilleurs produits, dealers, clients et quartiers. | `StreetLedger.json` |
 
@@ -44,6 +45,8 @@ Mods MelonLoader pour **Schedule I** (Steam 3164500, IL2CPP, Unity 2022.3). Dép
 - Le jeu oublie la destination choisie dans une boutique de livraison à chaque lancement.
 - Le cartel peut voler un dealer (`Dealer.TryRobDealer`) : une partie ou la totalité de son argent et de son produit.
 - Sans le mod, le jeu ne lit que 5 cases par dealer. Les autres sont enregistrées dans sa réserve (`Dealer.OverflowItems`, 10 cases) : d'où la limite de 15.
+- `Chemist.MAX_ASSIGNED_STATIONS` n'est vérifié que par le clipboard (`ObjectListField.MaxItems`) : `SetList` et le chargement acceptent plus de 4 stations.
+- Après le choix d'une source ou d'une arrivée, le jeu rouvre le clipboard là où se trouve le joueur, parfois hors de la propriété (`TransitEntitySelector.OnClose`).
 - Une `TransitRoute` reste abonnée à l'horloge du jeu jusqu'à `Destroy()` : l'appeler quand on ne s'en sert plus.
 - Le deuxième océan est `Map/StylizedWater2_Ocean/Ocean`. La mer (y = -6,5) passe au-dessus de certains tunnels : `OceanCutoutVolume` la découpe. À revérifier si la carte change.
 - La station d'emballage refuse de démarrer s'il reste moins de produit que l'emballage n'en contient (5 pour un pot).
