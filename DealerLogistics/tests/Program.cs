@@ -31,6 +31,10 @@ Check("no deal: free to finish", Rules.DealsCanWait(Array.Empty<int>()));
 Check("one deal waits until it is at risk", Rules.DealsCanWait(new[] { 90 }) && !Rules.DealsCanWait(new[] { 89 }) && !Rules.DealsCanWait(new[] { -10 }));
 Check("several deals need time for each", Rules.DealsCanWait(new[] { 180, 90 }) && !Rules.DealsCanWait(new[] { 170, 170 }));
 Check("minutes on the clock", Rules.MinutesUntil(1130, 1200) == 30 && Rules.MinutesUntil(2330, 400) == 270 && Rules.MinutesUntil(600, 600) == 0 && Rules.MinutesUntil(1201, 1200) == 1439);
+Check("a deal lasts until its window closes", Rules.DealMinutes(1248, 312, 1800) == 312 && Rules.DealMinutes(1130, 390, 1800) == 390);
+Check("the earliest limit counts", Rules.DealMinutes(1200, 100, 1800) == 100 && Rules.DealMinutes(1200, null, 1800) == 360);
+Check("night deals end when the clock stops", Rules.DealMinutes(100, 300, 600) == 180 && Rules.DealMinutes(400, 120, 600) == 0);
+Check("five hours left, an hour's walk: the trip goes on", Rules.DealsCanWait(new[] { Rules.DealMinutes(1248, 312, 1800) - 60 }));
 
 var order = Rules.PickOrder(new[] { "a", "a", "b", "c", "c" }, new HashSet<string> { "c" });
 Check("carried, then new kinds, then the rest", order.SequenceEqual(new[] { 3, 4, 0, 2, 1 }));

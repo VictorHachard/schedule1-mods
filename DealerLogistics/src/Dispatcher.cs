@@ -135,12 +135,9 @@ internal static class Dispatcher
         foreach (var c in d.ActiveContracts)
         {
             if (c == null) continue;
-            int minutes = int.MaxValue;
-            // The game itself stops waiting for the right time of day four hours before the end.
-            if (c.Expires) minutes = c.GetMinsUntilExpiry() - 240;
             var window = c.DeliveryWindow;
-            if (window != null && window.IsEnabled) minutes = Math.Min(minutes, Rules.MinutesUntil(now, window.WindowEndTime));
-            left.Add(minutes - WalkMinutes(d, r.Trip, c));
+            left.Add(Rules.DealMinutes(now, c.Expires ? c.GetMinsUntilExpiry() : null, window != null && window.IsEnabled ? window.WindowEndTime : null)
+                - WalkMinutes(d, r.Trip, c));
         }
         return Rules.DealsCanWait(left);
     }

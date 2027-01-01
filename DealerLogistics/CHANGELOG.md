@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.5.1
+
+- Les dealers finissent vraiment leur trajet avant un deal qui peut attendre. En 1.5.0, le temps restant était compté quatre heures trop court : presque tous les deals passaient pour urgents et coupaient encore le trajet.
+- Un deal de nuit est compté jusqu'à 4 h, quand l'horloge du jeu s'arrête.
+
 ## 1.5.0
 
 - Un dealer en trajet le termine avant de partir à un deal, tant qu'il reste largement le temps de servir le client. Avant, chaque deal coupait le trajet et l'argent s'accumulait.

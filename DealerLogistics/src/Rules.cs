@@ -33,6 +33,15 @@ public static class Rules
     public static bool DealsCanWait(IEnumerable<int> minutesLeft) =>
         minutesLeft.OrderBy(x => x).Select((left, i) => left >= MinutesPerDeal * (i + 1)).All(x => x);
 
+    /// <summary>Game minutes a customer will still wait for their dealer.</summary>
+    public static int DealMinutes(int now, int? untilExpiry, int? windowEnd)
+    {
+        int left = untilExpiry ?? 1440;
+        // The clock stops at four in the morning until the player sleeps, and the night is then skipped.
+        if (windowEnd is > 400 and <= 600) windowEnd = 400;
+        return windowEnd is { } end ? Math.Min(left, MinutesUntil(now, end)) : left;
+    }
+
     /// <summary>Minutes from one time to the next, both written like the game's clock: 1530 for half past three.</summary>
     public static int MinutesUntil(int now, int then)
     {
