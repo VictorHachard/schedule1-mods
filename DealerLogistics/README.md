@@ -23,7 +23,7 @@ Testé en solo sur la version **0.4.9f5** (branche Steam par défaut, IL2CPP) av
 
 ![Coffre](docs/coffre.png)
 
-**Les dealers** partent d'eux-mêmes entre deux deals, dès 500 $ en poche ou presque à court de produit. Un deal passe toujours avant : le trajet reprend ensuite. On peut aussi le leur demander.
+**Les dealers** partent d'eux-mêmes entre deux deals, dès 500 $ en poche ou presque à court de produit. Ils finissent leur trajet avant un deal tant que le client peut attendre ; sinon le deal passe avant et le trajet reprend ensuite. On peut aussi le leur demander.
 
 ![Dialogue](docs/dialogue.png)
 
@@ -55,9 +55,8 @@ Dans `UserData/MelonPreferences.cfg`, section `[DealerLogistics]` :
 |---|---|---|
 | `Automatic` | `true` | `false` : seulement sur demande |
 | `MinCash` | `500` | argent à partir duquel un dealer va au coffre, si le coffre n'a pas son propre montant |
-| `RestockBelow` | `5` | se réapprovisionne en dessous de ce nombre d'unités |
+| `RestockBelow` | `5` | se réapprovisionne en dessous de ce nombre d'unités, au total ou pour un produit de son étagère |
 | `TopUpBelow` | `30` | en allant au coffre, prend aussi du produit dans la même propriété en dessous de ce nombre d'unités |
-| `MaxTrips` | `3` | dealers en trajet en même temps |
 | `InventorySlots` | `10` | cases d'inventaire des dealers, 15 au plus. Compte au chargement de la partie |
 | `MaxCustomers` | `0` | clients par dealer. `0` : autant que d'habitants dans son quartier |
 | `TripSpeed` | `2.0` | allure pendant les trajets, `1` étant la marche normale |

@@ -27,6 +27,11 @@ Check("emptied safe is written", Access.Read(Access.Write(new Dictionary<string,
 
 Check("restock below limit", Rules.NeedsStock(4, 5) && !Rules.NeedsStock(5, 5));
 
+Check("no deal: free to finish", Rules.DealsCanWait(Array.Empty<int>()));
+Check("one deal waits until it is at risk", Rules.DealsCanWait(new[] { 90 }) && !Rules.DealsCanWait(new[] { 89 }) && !Rules.DealsCanWait(new[] { -10 }));
+Check("several deals need time for each", Rules.DealsCanWait(new[] { 180, 90 }) && !Rules.DealsCanWait(new[] { 170, 170 }));
+Check("minutes on the clock", Rules.MinutesUntil(1130, 1200) == 30 && Rules.MinutesUntil(2330, 400) == 270 && Rules.MinutesUntil(600, 600) == 0 && Rules.MinutesUntil(1201, 1200) == 1439);
+
 var order = Rules.PickOrder(new[] { "a", "a", "b", "c", "c" }, new HashSet<string> { "c" });
 Check("carried, then new kinds, then the rest", order.SequenceEqual(new[] { 3, 4, 0, 2, 1 }));
 Check("empty shelf", Rules.PickOrder(Array.Empty<string>(), new HashSet<string>()).Count == 0);

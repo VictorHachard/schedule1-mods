@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.5.0
+
+- Un dealer en trajet le termine avant de partir à un deal, tant qu'il reste largement le temps de servir le client. Avant, chaque deal coupait le trajet et l'argent s'accumulait.
+- Un dealer va aussi se resservir quand un seul produit lui manque, même s'il a beaucoup d'un autre.
+- Il ne traverse plus la ville pour moins de 10 unités, sauf s'il n'a plus rien.
+- Plus de limite de dealers en trajet en même temps : le réglage `MaxTrips` disparaît.
+
 ## 1.4.1
 
 - Enlever le mod ne fait plus rien perdre : ce que portent les cases 6 à 10 des dealers est enregistré dans la réserve que le jeu leur donne déjà. Sans le mod, ils y reprennent leurs affaires tout seuls. `InventorySlots` s'arrête donc à 15, ce que la réserve peut contenir.

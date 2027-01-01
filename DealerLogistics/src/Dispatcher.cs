@@ -5,6 +5,7 @@ using Il2CppScheduleOne.GameTime;
 using Il2CppScheduleOne.ItemFramework;
 using Il2CppScheduleOne.Persistence;
 using Il2CppScheduleOne.Product;
+using Il2CppScheduleOne.Quests;
 using Il2CppScheduleOne.UI;
 using UnityEngine;
 
@@ -18,12 +19,14 @@ internal static class Dispatcher
         public Dealer Dealer = null!;
         public Trip? Trip;
         public bool WantsDeposit, WantsRestock; // asked by the player, or left over from a trip cut short
-        public bool Asked; // by the player: goes even when enough dealers are out
         public float NotBefore;
+        public float NextLook; // for a single product running out
         public int CashWarnedDay = -1, StockWarnedDay = -1;
     }
 
-    private const float RetrySeconds = 20f;
+    private const float RetrySeconds = 20f, LookSeconds = 10f;
+    /// <summary>Not worth crossing town for less, in units, unless the dealer has nothing left.</summary>
+    private const int MinPickup = 10;
     private static readonly Dictionary<string, Record> Records = new();
     private static int _cursor;
 
@@ -67,28 +70,34 @@ internal static class Dispatcher
         if (Time.time < r.NotBefore || !Trip.CanLeave(d)) return;
 
         bool auto = Mod.Automatic.Value;
-        bool restock = r.WantsRestock || auto && Rules.NeedsStock(d.GetPackagedProductAmount(), Mod.RestockBelow.Value);
+        int units = d.GetPackagedProductAmount();
+        bool low = auto && Rules.NeedsStock(units, Mod.RestockBelow.Value);
+        bool restock = r.WantsRestock || low;
+        Store? stock = null;
+        if (restock) stock = FindStock(d, d.transform.position, r.WantsRestock || units == 0 ? 1 : MinPickup);
+        else if (auto && Time.time >= r.NextLook)
+        {
+            // Plenty of one product doesn't help the customers who want another.
+            r.NextLook = Time.time + LookSeconds;
+            stock = FindStock(d, d.transform.position, MinPickup, Mod.RestockBelow.Value);
+        }
         var vault = d.Cash >= 1f && (r.WantsDeposit || auto)
             ? Storages.NearestVault(d.transform.position, d.ID, r.WantsDeposit ? float.MaxValue : d.Cash) : null;
         bool noVault = vault == null && d.Cash >= 1f && (r.WantsDeposit || auto && d.Cash >= Mod.MinCash.Value)
             && Storages.NearestVault(d.transform.position, d.ID) == null;
-        if (vault == null && !noVault && !restock) return;
+        if (vault == null && !noVault && !restock && stock == null) return;
 
-        int running = Records.Values.Count(x => x.Trip != null);
-        if (running >= Mod.MaxTrips.Value && !r.Asked) return;
-
-        var stock = restock ? FindStock(d, d.transform.position) : null;
         // Already going to a property: top up from its shelf on the same trip, unless they still have plenty.
-        if (stock == null && vault != null && Rules.NeedsStock(d.GetPackagedProductAmount(), Mod.TopUpBelow.Value))
+        if (stock == null && vault != null && Rules.NeedsStock(units, Mod.TopUpBelow.Value))
         {
             var here = FindStock(d, vault.Entrance);
             if (here != null && here.Property == vault.Property) stock = here;
         }
 
         if (noVault) Warn(r, ref r.CashWarnedDay, Text.NeedVault);
-        if (restock && stock == null && d.GetPackagedProductAmount() == 0) Warn(r, ref r.StockWarnedDay, Text.NeedStock);
+        if (restock && stock == null && units == 0) Warn(r, ref r.StockWarnedDay, Text.NeedStock);
 
-        r.WantsDeposit = r.WantsRestock = r.Asked = false;
+        r.WantsDeposit = r.WantsRestock = false;
         r.NotBefore = Time.time + RetrySeconds;
         if (vault == null && stock == null) return;
         r.Trip = new Trip(d, vault, stock);
@@ -115,16 +124,69 @@ internal static class Dispatcher
         if (trip.Interrupted && trip.Stock != null) r.WantsRestock = true;
     }
 
+    /// <summary>
+    /// True while the dealer should finish their trip before leaving for a deal: none of their deals is at risk.
+    /// </summary>
+    public static bool HoldsDeals(Dealer d)
+    {
+        if (!Records.TryGetValue(d.ID, out var r) || r.Trip == null || r.Dealer != d) return false;
+        int now = NetworkSingleton<TimeManager>.Instance.CurrentTime;
+        var left = new List<int>();
+        foreach (var c in d.ActiveContracts)
+        {
+            if (c == null) continue;
+            int minutes = int.MaxValue;
+            // The game itself stops waiting for the right time of day four hours before the end.
+            if (c.Expires) minutes = c.GetMinsUntilExpiry() - 240;
+            var window = c.DeliveryWindow;
+            if (window != null && window.IsEnabled) minutes = Math.Min(minutes, Rules.MinutesUntil(now, window.WindowEndTime));
+            left.Add(minutes - WalkMinutes(d, r.Trip, c));
+        }
+        return Rules.DealsCanWait(left);
+    }
+
+    /// <summary>The game's own estimate of the walk to a deal, from here or from where the trip leads, whichever is further.</summary>
+    private static int WalkMinutes(Dealer d, Trip trip, Contract c)
+    {
+        var place = c.DeliveryLocation?.CustomerStandPoint;
+        if (place == null) return 0;
+        float metres = Vector3.Distance(d.transform.position, place.position);
+        foreach (var store in new[] { trip.Vault, trip.Stock })
+            if (store is { Alive: true }) metres = Math.Max(metres, Vector3.Distance(store.Entrance, place.position));
+        return (int)Math.Min(metres * 1.5f / Math.Max(d.Movement.SpeedController.DefaultSpeed, 0.1f), 360f);
+    }
+
     // ---- the two jobs ----
 
     /// <summary>The nearest shelf that still has something for this dealer once shared.</summary>
-    public static Store? FindStock(Dealer d, Vector3 from) => Storages.NearestStock(from, d.ID, store =>
+    /// <param name="least">Units it must have for them.</param>
+    /// <param name="shortBelow">Only count the products they carry fewer units of than this.</param>
+    public static Store? FindStock(Dealer d, Vector3 from, int least = 1, int? shortBelow = null)
     {
-        var shares = Shares(d, store);
-        foreach (var s in store.Slots)
-            if (Storages.IsSellable(s) && shares[KeyOf(s.ItemInstance)] > 0 && d.Inventory.GetCapacityForItem(s.ItemInstance) > 0) return true;
-        return false;
-    });
+        var carried = new Dictionary<string, int>();
+        if (shortBelow != null)
+            foreach (var s in d.GetAllSlots())
+                if (Storages.IsSellable(s)) carried[s.ItemInstance.ID] = carried.GetValueOrDefault(s.ItemInstance.ID) + s.Quantity * UnitsIn(s.ItemInstance);
+        return Storages.NearestStock(from, d.ID, store =>
+        {
+            var shares = Shares(d, store);
+            int units = 0;
+            foreach (var s in store.Slots)
+            {
+                if (!Storages.IsSellable(s) || shortBelow is { } limit && carried.GetValueOrDefault(s.ItemInstance.ID) >= limit) continue;
+                string key = KeyOf(s.ItemInstance);
+                int n = Math.Min(Math.Min(s.Quantity, shares[key]), d.Inventory.GetCapacityForItem(s.ItemInstance));
+                if (n <= 0) continue;
+                shares[key] -= n;
+                units += n * UnitsIn(s.ItemInstance);
+                if (units >= least) return true;
+            }
+            return false;
+        });
+    }
+
+    // 1 for a baggie, 5 for a jar, 20 for a brick.
+    private static int UnitsIn(ItemInstance item) => item.Cast<ProductItemInstance>().Amount;
 
     /// <summary>What a dealer may take of each product, so that the first one there doesn't empty the shelf.</summary>
     private static Dictionary<string, int> Shares(Dealer d, Store store)
@@ -200,7 +262,6 @@ internal static class Dispatcher
         r.WantsRestock = FindStock(d, from) != null;
         if (r.Trip != null) return Text.OnMyWay;
         if (!r.WantsDeposit && !r.WantsRestock) return Text.NothingToDo;
-        r.Asked = true;
         r.NotBefore = 0f;
         return Trip.OnDeal(d) ? Text.AfterDeal : Text.OnMyWay;
     }

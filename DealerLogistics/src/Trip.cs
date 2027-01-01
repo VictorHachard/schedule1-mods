@@ -1,7 +1,20 @@
+using HarmonyLib;
 using Il2CppScheduleOne.Economy;
 using UnityEngine;
 
 namespace DealerLogistics;
+
+/// <summary>A dealer on a trip finishes it before leaving for a deal, as long as the deal can wait.</summary>
+[HarmonyPatch(typeof(Dealer), nameof(Dealer.CheckAttendStart))]
+internal static class DealStart
+{
+    private static bool Prefix(Dealer __instance)
+    {
+        bool hold = false;
+        Mod.Guard("deal start", () => hold = Dispatcher.HoldsDeals(__instance));
+        return !hold;
+    }
+}
 
 /// <summary>
 /// One outing: walk to the property's entrance, then to the storage. Many interiors are cut off

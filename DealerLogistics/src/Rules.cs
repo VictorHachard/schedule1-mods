@@ -23,6 +23,23 @@ public static class Rules
 
     public static bool NeedsStock(int packagedUnits, int restockBelow) => packagedUnits < restockBelow;
 
+    /// <summary>Game minutes kept for each deal still to be made, on top of the walk there.</summary>
+    public const int MinutesPerDeal = 90;
+
+    /// <summary>
+    /// Whether a dealer on a trip can let their deals wait a little longer.
+    /// </summary>
+    /// <param name="minutesLeft">For each deal, the game minutes before it is too late for it.</param>
+    public static bool DealsCanWait(IEnumerable<int> minutesLeft) =>
+        minutesLeft.OrderBy(x => x).Select((left, i) => left >= MinutesPerDeal * (i + 1)).All(x => x);
+
+    /// <summary>Minutes from one time to the next, both written like the game's clock: 1530 for half past three.</summary>
+    public static int MinutesUntil(int now, int then)
+    {
+        static int Minutes(int clock) => clock / 100 * 60 + clock % 100;
+        return ((Minutes(then) - Minutes(now)) % 1440 + 1440) % 1440;
+    }
+
     /// <summary>
     /// Order in which stock is offered to a dealer: complete what they already carry, then
     /// one stack of each product they lack, then whatever is left.
